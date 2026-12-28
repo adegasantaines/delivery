@@ -1,60 +1,21 @@
-ADEGA SANTA INÊS — DELIVERY V3.7
+ADEGA SANTA INÊS — DELIVERY V3.8
 
-ATUALIZAÇÃO TÉCNICA SOBRE A V3.6
-- Corrigida a estrutura das imagens: os arquivos WebP agora ficam em assets/imagens/, caminho já utilizado pelo catálogo.
-- Corrigido o cache do PWA com nova identificação de cache, para que instalações existentes descartem o cache antigo e baixem os arquivos corretos.
-- Conferidos os caminhos do catálogo, do pré-cache, dos ícones e do manifesto.
-- README e este guia atualizados para refletir a versão e o funcionamento real.
-- Nenhum produto, preço, status de ativação ou configuração comercial do catálogo foi alterado.
+REVISÃO TÉCNICA
+- Preservados catálogo, preços, imagens, layout, carrinho, checkout e fluxo WhatsApp.
+- Atualizado o identificador do cache do PWA para adega-santa-ines-v3-8.
+- Documentação atualizada para distinguir funções existentes de integração futura.
+- Nenhuma conexão Supabase foi ativada.
+- Nenhuma chave, senha ou credencial foi adicionada.
+- Nenhum produto ou preço foi alterado.
 
-PUBLICAÇÃO NO GITHUB PAGES
-1. Extraia o ZIP.
-2. Abra a pasta delivey-main.
-3. Envie TODO o conteúdo dessa pasta para a raiz do repositório GitHub (main /). Não envie a pasta delivey-main como uma subpasta.
-4. Confirme que index.html, README.md, LEIA-ME.txt, manifest.webmanifest e sw.js estão na raiz publicada, e que assets/imagens/ e icons/ são pastas.
-5. No GitHub, entre em Settings > Pages.
-6. Em Build and deployment, selecione Deploy from a branch, branch main, pasta /(root), e salve.
-7. Aguarde a publicação e abra o endereço HTTPS do GitHub Pages.
+PUBLICAÇÃO
+1. Envie todo o conteúdo desta pasta para a raiz do repositório delivey (main /).
+2. Settings > Pages > Deploy from a branch > main > /(root).
+3. Aguarde a publicação e teste em janela privada ou limpe os dados do PWA se o aparelho mantiver arquivos antigos.
 
-ATENÇÃO À ESTRUTURA
-- As 147 imagens WebP devem permanecer dentro de assets/imagens/.
-- Não renomeie nem mova arquivos individuais dessa pasta.
-- Os ícones do aplicativo ficam em icons/.
-- Não remova sw.js nem manifest.webmanifest se quiser manter a instalação PWA.
-
-FUNCIONALIDADES PRESENTES
-- Catálogo local com 161 registros.
-- Busca e navegação por categorias.
-- Carrinho com persistência local no navegador.
-- Opções de sabor para itens que possuem variantes e opções de gelo/Red Bull nos combos de whisky.
-- Checkout para entrega ou retirada.
-- Taxa de entrega atualmente configurada em R$ 5,00.
-- Consulta de CEP via ViaCEP, com preenchimento de rua, bairro e cidade/UF; o cliente pode revisar e completar o endereço.
-- Resumo do pedido, observações e encaminhamento para o WhatsApp da adega.
-- Confirmação de idade no checkout quando o carrinho contém produtos tratados pelo código como alcoólicos. Essa confirmação no site não substitui conferência de documento na entrega.
-- PWA instalável por HTTPS. O service worker faz cache do catálogo e dos arquivos locais; o primeiro carregamento/instalação exige internet.
-
-CONFIGURAÇÕES COMERCIAIS NO CÓDIGO
-As configurações públicas ficam no objeto window.STORE, no início do primeiro script do index.html. Revise antes de publicar:
-- WhatsApp e Instagram da adega.
-- Taxa de entrega, endereço, área e horário de atendimento.
-- acceptingOrders para pausar/retomar pedidos.
-- pixKey e pixName permanecem vazios nesta entrega. Não configure Pix sem confirmação expressa da adega.
-
-LIMITES ATUAIS — NÃO CONFUNDIR COM FUNCIONALIDADES IMPLEMENTADAS
-- Não existe painel de gestão/PDV nesta aplicação.
-- Não existe backend, banco de dados de pedidos, sincronização de estoque ou integração ativa com Supabase/Adega Gestão.
-- catalogEndpoint está vazio e não é consumido pelo código atual; é somente um campo reservado.
-- Pedidos são montados no navegador e encaminhados ao WhatsApp. O site não registra o pedido em uma base central.
-- A taxa é fixa; não há cálculo automático por distância ou CEP. A área de atendimento deve ser confirmada pela equipe no WhatsApp.
-- ViaCEP e WhatsApp exigem internet. O catálogo pode abrir do cache, mas serviços externos não funcionam offline.
-- Pix não está configurado. Não há confirmação automática de pagamento.
-- Cigarros e tabacos continuam desativados. Não reative antes de implementar controles de idade apropriados e validar os requisitos legais.
-
-SEGURANÇA
-Nunca coloque senha, token privado, chave service_role do Supabase, credencial de painel ou segredo de API no frontend. Arquivos publicados no GitHub Pages são acessíveis publicamente. A futura integração deve usar backend/API, autenticação, autorização e validação de pedidos no servidor. Consulte INTEGRACAO-FUTURA.md.
-
-HISTÓRICO DE VERSÕES
-V2.0 a V3.5 — histórico de catálogo, imagens, categorias, combos, PWA e interações mantido conforme o registro anterior do projeto.
-V3.6 — atualização do service worker para renovar o cache do catálogo.
-V3.7 — correção da pasta de imagens para corresponder aos caminhos do catálogo e do pré-cache; atualização do identificador do cache; documentação de publicação, limites e segurança.
+ATENÇÃO
+O catálogo continua local e o pedido continua sendo encaminhado ao WhatsApp.
+A chamada opcional de integração PDV permanece desativada porque PDV.url está vazio.
+Não coloque service_role, senha PostgreSQL ou secret key em arquivos públicos.
+A integração real exige backend/API com validação de preços, estoque, idempotência e transação.
+Consulte INTEGRACAO-FUTURA.md e docs/REVISAO-TECNICA-V3.8.md.
