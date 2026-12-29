@@ -20,6 +20,11 @@
     .cartbar{animation:asi-cart-in .22s ease both}
     @keyframes asi-cart-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
     .bottom button:focus-visible,.chip:focus-visible{outline-offset:2px}
+    #toast{animation:asi-toast-in .22s cubic-bezier(.2,.75,.25,1) both;max-width:min(92vw,440px);text-align:center;line-height:1.4;border:1px solid #e4bd69}
+    #toast:empty{animation:none}
+    @keyframes asi-toast-in{from{opacity:0;transform:translate(-50%,10px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+    @media(max-width:600px){#toast{bottom:calc(94px + env(safe-area-inset-bottom));font-size:13px;padding:12px 16px}}
+
     @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
   `;
   document.head.append(motionStyle);
