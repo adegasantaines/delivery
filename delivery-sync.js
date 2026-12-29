@@ -54,7 +54,10 @@
       };
     });
 
-    // Expor apenas o catálogo público ao renderizador do site para indicar itens que exigem conferência manual.\n    window.__LIVE_CATALOG = merged;\n\n    const responseHeaders = new Headers(response.headers);
+    // Dados públicos usados para os avisos de disponibilidade do catálogo.
+    window.__LIVE_CATALOG = merged;
+
+    const responseHeaders = new Headers(response.headers);
     responseHeaders.delete('content-length');
     responseHeaders.delete('content-encoding');
     responseHeaders.set('content-type', 'application/json; charset=utf-8');
