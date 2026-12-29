@@ -335,7 +335,7 @@
     }
     $d('.detail-close').onclick=()=>detail.close();detail.addEventListener('click',event=>{if(event.target===detail)detail.close()});
     detail.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{chosenQty=Math.max(1,Math.min(99,chosenQty+Number(button.dataset.step)));$d('.detail-qty b').textContent=String(chosenQty)}));
-    $d('.detail-add').onclick=()=>{if(!chosenProduct)return;const key=typeof chosenKey==='function'?chosenKey():chosenKey;if(typeof window.setQty==='function')window.setQty(key,(Number(window.cart?.[key])||0)+chosenQty);else if(typeof setQty==='function')setQty(key,chosenQty);detail.close();if(typeof toast==='function')toast('Adicionado à sacola')};
+    $d('.detail-add').onclick=()=>{if(!chosenProduct)return;const key=typeof chosenKey==='function'?chosenKey():chosenKey;if(typeof window.setQty==='function')window.setQty(key,(typeof cart!=='undefined'?(Number(cart[key])||0):0)+chosenQty);else if(typeof setQty==='function')setQty(key,chosenQty);detail.close();if(typeof toast==='function')toast('Adicionado à sacola')};
     document.addEventListener('click',event=>{const card=event.target.closest('.product[data-product]');if(!card)return;event.preventDefault();event.stopImmediatePropagation();openProduct(productById(card.dataset.product))},true);
     function renderSuggestions(){
       const items=catalog().filter(p=>p.active!==false&&Number(p.price)>0&&!p.review);if(!items.length)return;
