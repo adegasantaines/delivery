@@ -4,14 +4,14 @@ Aplicação web/PWA estática publicada no GitHub Pages. O catálogo combina os 
 
 ## Publicação
 
-O repositório é servido pelo GitHub Pages a partir da branch `main` e da raiz do projeto. O service worker usa o identificador de cache `adega-santa-ines-v3-9` para buscar a versão atualizada dos arquivos.
+O repositório é servido pelo GitHub Pages a partir da branch `main` e da raiz do projeto. O service worker usa o identificador de cache `adega-santa-ines-v3-10` para buscar a versão atualizada dos arquivos.
 
 ## Integração atual com a Gestão
 
 - A função `delivery-catalog` consulta os produtos ativos no Supabase e devolve somente campos destinados ao catálogo público.
 - Produtos com `active = false` não aparecem no Delivery.
 - Produtos com `stock_control = true` só aparecem como disponíveis quando o saldo registrado é maior que zero. Com saldo zero, não podem ser adicionados à sacola.
-- Produtos com `stock_control = false` continuam aceitando pedidos, mas mostram o aviso **“Disponibilidade a confirmar pela adega”**. A equipe precisa confirmar manualmente o saldo antes de aceitar o pedido.
+- Produtos com `stock_control = false` continuam aceitando pedidos, mas mostram o aviso **“Disponibilidade a confirmar pela adega”**. A equipe precisa confirmar manualmente o saldo antes de aceitar o pedido. O checkout inclui essa pendência no texto encaminhado ao WhatsApp.
 - As imagens e os detalhes comerciais locais são preservados e associados aos produtos pelo SKU.
 - A chave pública usada no navegador é publishable. A chave `service_role` permanece somente no ambiente da Edge Function.
 
@@ -24,7 +24,7 @@ Não conecte o navegador público diretamente às tabelas administrativas `sales
 ## Arquivos importantes
 
 - `index.html`: catálogo, carrinho, checkout e fluxo de WhatsApp.
-- `delivery-sync.js`: consulta o catálogo ao vivo e associa os dados remotos às imagens/detalhes locais; exibe o aviso de conferência manual.
+- `delivery-sync.js`: consulta o catálogo ao vivo e associa os dados remotos às imagens/detalhes locais; exibe o aviso de conferência manual e sinaliza no texto do pedido os produtos que precisam de validação.
 - `sw.js`: cache do aplicativo.
 - `assets/imagens/`: imagens locais dos produtos.
 - `docs/REVISAO-TECNICA-V3.8.md`: diagnóstico da revisão anterior, com atualização de status ao final.
