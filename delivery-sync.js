@@ -272,4 +272,79 @@
     }, true);
 
 
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const style=document.createElement('style');
+    style.textContent=`
+      .product{cursor:pointer}.product .combo-opts,.product .variant-select,.product .variant-thumbs{display:none!important}
+      .product .add{width:auto;min-width:100px;padding:0 13px;height:40px;border-radius:12px;font-size:0}
+      .product .add:after{content:'Escolher';font-size:13px}
+      .detail-sheet{width:min(560px,calc(100% - 24px));max-height:88vh;overflow:auto;border:0;border-radius:22px;padding:0;background:#fff;color:#252a2b;box-shadow:0 24px 80px #0004}
+      .detail-sheet::backdrop{background:#1119;backdrop-filter:blur(3px)}
+      .detail-cover{height:235px;background:#f3f5f2;display:grid;place-items:center;position:relative}
+      .detail-cover img{width:100%;height:100%;object-fit:contain;padding:18px}
+      .detail-close{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#ffffffed;font-size:24px}
+      .detail-content{padding:20px}.detail-content h2{font-size:23px;line-height:1.2;margin:0 38px 7px 0}
+      .detail-description{font-size:13px;color:#737d78;margin:0 0 17px}.detail-price{font-size:23px;font-weight:850;color:#96650b;margin:10px 0 18px}
+      .detail-group{border-top:1px solid #e8ece7;padding:15px 0 4px}.detail-group h3{font-size:14px;margin:0 0 4px}.detail-group p{font-size:12px;color:#77817b;margin:0 0 10px}
+      .detail-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .detail-select{width:100%;min-height:46px;padding:0 12px;border:1px solid #dfe5de;border-radius:11px;background:#fff;color:#252a2b;font-size:14px}
+      .detail-actions{display:flex;gap:12px;align-items:center;margin-top:18px}.detail-qty{display:flex;align-items:center;gap:13px;border:1px solid #e0e5df;border-radius:12px;padding:5px 9px}
+      .detail-qty button{width:30px;height:30px;border:0;border-radius:8px;background:#f4f5f2;font-size:19px}
+      .detail-add{flex:1;min-height:48px;border:0;border-radius:12px;background:#e9b12b;color:#302108;font-weight:800;font-size:15px}
+      .suggestions{margin:30px 0 12px}.suggestions-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:13px}
+      .suggestions-head h2{font-size:22px;margin:0;color:#252a2b}.suggestions-head small{color:#7a837e}
+      .suggestions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+      .suggestion-card{min-width:0;border:1px solid #e5e9e3;border-radius:14px;background:#fff;overflow:hidden;cursor:pointer}
+      .suggestion-card img{width:100%;height:112px;object-fit:contain;background:#f2f4f1;padding:8px}
+      .suggestion-card strong{display:block;padding:9px 10px 2px;font-size:12px;line-height:1.35}
+      .suggestion-card span{display:block;padding:0 10px 10px;color:#95650d;font-size:13px;font-weight:800}
+      @media(max-width:600px){.detail-sheet{width:100%;max-width:none;max-height:92vh;margin:auto 0 0;border-radius:22px 22px 0 0}.detail-cover{height:210px}.detail-content{padding:17px}.detail-content h2{font-size:21px}.suggestions-grid{display:flex;overflow-x:auto;padding-bottom:5px}.suggestion-card{flex:0 0 142px}.suggestion-card img{height:105px}}
+    `;
+    document.head.append(style);
+    const catalog=()=>window.__LIVE_CATALOG||window.CATALOG||[];
+    const productById=id=>catalog().find(item=>String(item.id)===String(id));
+    const detail=document.createElement('dialog');detail.className='detail-sheet';
+    detail.innerHTML='<div class="detail-cover"><img alt=""><button class="detail-close" type="button" aria-label="Fechar">×</button></div><div class="detail-content"><h2></h2><p class="detail-description"></p><div class="detail-price"></div><div class="detail-options"></div><div class="detail-actions"><div class="detail-qty"><button type="button" data-step="-1">−</button><b>1</b><button type="button" data-step="1">+</button></div><button type="button" class="detail-add">Adicionar à sacola</button></div></div>';
+    document.body.append(detail);
+    let chosenProduct=null,chosenQty=1,chosenKey='';
+    const $d=selector=>detail.querySelector(selector);
+    const optionSelect=(label,values,value)=>{const select=document.createElement('select');select.className='detail-select';select.setAttribute('aria-label',label);values.forEach(item=>{const option=document.createElement('option');option.value=item.v;option.textContent=item.t;select.append(option)});if(value!==undefined)select.value=value;return select};
+    function openProduct(product){
+      if(!product||product.active===false||!(Number(product.price)>0)||!window.STORE?.acceptingOrders)return;
+      chosenProduct=product;chosenQty=1;chosenKey=product.id;
+      const image=$d('.detail-cover img');image.src=product.image||product.fallbackImage||product.referenceImage||'';image.alt=product.name;
+      $d('h2').textContent=product.name;$d('.detail-description').textContent=product.detail||product.category||'';
+      $d('.detail-price').textContent=Number(product.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+      const options=$d('.detail-options');options.replaceChildren();
+      if(['Combos de whisky','Combos de gin'].includes(product.category)){
+        const group=document.createElement('section');group.className='detail-group';
+        const heading=document.createElement('h3');heading.textContent='Escolha os 4 gelos';group.append(heading);
+        const hint=document.createElement('p');hint.textContent='Selecione o sabor de cada unidade que acompanha o combo.';group.append(hint);
+        const selects=[1,2,3,4].map(n=>optionSelect('Sabor do gelo '+n,[{v:'coco',t:'Coco'},{v:'maracuja',t:'Maracujá'},{v:'melancia',t:'Melancia'},{v:'morango',t:'Morango'}],'coco'));
+        const grid=document.createElement('div');grid.className='detail-selects';selects.forEach(select=>grid.append(select));group.append(grid);
+        const rbGroup=document.createElement('section');rbGroup.className='detail-group';const rbTitle=document.createElement('h3');rbTitle.textContent='Escolha o Red Bull';rbGroup.append(rbTitle);
+        const rb=optionSelect('Sabor do Red Bull',[{v:'Original',t:'Original'},{v:'Sugarfree',t:'Sugarfree'},{v:'Tropical',t:'Tropical (Yellow Edition)'},{v:'Melancia',t:'Melancia (Summer Edition)'},{v:'Morango e Pêssego',t:'Morango e Pêssego'}],'Original');
+        rbGroup.append(rb);options.append(group,rbGroup);chosenKey=()=>product.id+'|'+selects.map(x=>x.value).sort().join('-')+'|'+rb.value;
+      }else if(['p122','p123'].includes(String(product.id))){
+        const flavors=String(product.id)==='p122'?['Queijo','Presunto','Cebola','Churrasco']:['Camarão com pimenta','Costelinha com limão','Pimenta mexicana','Bacon','Cebola','Churrasco','Vinagrete'];
+        const group=document.createElement('section');group.className='detail-group';const heading=document.createElement('h3');heading.textContent='Escolha o sabor';group.append(heading);
+        const select=optionSelect('Sabor',flavors.map(v=>({v,t:v})),flavors[0]);group.append(select);options.append(group);chosenKey=()=>product.id+'|sabor|'+select.value;
+      }
+      $d('.detail-qty b').textContent='1';detail.showModal();
+    }
+    $d('.detail-close').onclick=()=>detail.close();detail.addEventListener('click',event=>{if(event.target===detail)detail.close()});
+    detail.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{chosenQty=Math.max(1,Math.min(99,chosenQty+Number(button.dataset.step)));$d('.detail-qty b').textContent=String(chosenQty)}));
+    $d('.detail-add').onclick=()=>{if(!chosenProduct)return;const key=typeof chosenKey==='function'?chosenKey():chosenKey;if(typeof window.setQty==='function')window.setQty(key,(Number(window.cart?.[key])||0)+chosenQty);else if(typeof setQty==='function')setQty(key,chosenQty);detail.close();if(typeof toast==='function')toast('Adicionado à sacola')};
+    document.addEventListener('click',event=>{const card=event.target.closest('.product[data-product]');if(!card)return;event.preventDefault();event.stopImmediatePropagation();openProduct(productById(card.dataset.product))},true);
+    function renderSuggestions(){
+      const items=catalog().filter(p=>p.active!==false&&Number(p.price)>0&&!p.review);if(!items.length)return;
+      let section=document.getElementById('suggestions');if(!section){section=document.createElement('section');section.id='suggestions';section.className='suggestions';document.getElementById('catalog')?.append(section)}
+      section.replaceChildren();const head=document.createElement('div');head.className='suggestions-head';const title=document.createElement('h2');title.textContent='Complete seu pedido';const subtitle=document.createElement('small');subtitle.textContent='Sugestões da adega';head.append(title,subtitle);section.append(head);
+      const wanted=['p122','p123','p052','p053','p056','p072','p049','p035'];const picks=wanted.map(id=>items.find(p=>String(p.id)===id)).filter(Boolean).slice(0,4);if(!picks.length)return;
+      const grid=document.createElement('div');grid.className='suggestions-grid';picks.forEach(product=>{const card=document.createElement('article');card.className='suggestion-card';card.tabIndex=0;const image=document.createElement('img');image.loading='lazy';image.alt=product.name;image.src=product.image||product.fallbackImage||product.referenceImage||'';const name=document.createElement('strong');name.textContent=product.name;const price=document.createElement('span');price.textContent=Number(product.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});card.append(image,name,price);card.addEventListener('click',()=>openProduct(product));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProduct(product)}});grid.append(card)});section.append(grid);
+    }
+    const target=document.getElementById('products');if(target)new MutationObserver(renderSuggestions).observe(target,{childList:true});setTimeout(renderSuggestions,1200);
+  },{once:true});
+
 })();
