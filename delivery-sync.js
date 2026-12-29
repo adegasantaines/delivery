@@ -49,7 +49,7 @@
         ...local,
         ...product,
         id: sku,
-        image: local.image || '',
+        image: product.image_url || local.image || '',
         fallbackImage: local.fallbackImage || '',
       };
     });
