@@ -353,7 +353,7 @@
         if(isBaly){
           const baly=makeSelect('Sabor da Baly 2 litros',balyOptions,'Tradicional');
           options.append(optionSection('Escolha o sabor da Baly 2 L','Acompanha uma garrafa de 2 litros.',[baly]));
-          keyForCart=()=>String(product.id)+'|'+iceSelects.map(s=>s.value).join('-')+'|sabor|Baly '+baly.value;
+          keyForCart=()=>String(product.id)+'|sabor|Baly '+baly.value+' · gelos '+iceSelects.map(s=>s.value).join(', ');
         }else{
           const rb=makeSelect('Sabor dos quatro Red Bull',rbOptions,'Original');
           options.append(optionSection('Escolha o Red Bull','As quatro latas de 250 ml serão do sabor selecionado.',[rb]));
