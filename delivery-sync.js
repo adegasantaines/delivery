@@ -13,6 +13,8 @@
 
   const endpoint = `${SUPABASE_URL}/functions/v1/delivery-catalog`;
   STORE.catalogEndpoint = endpoint;
+  window.DELIVERY_ORDERS_ENDPOINT = `${SUPABASE_URL}/functions/v1/delivery-orders`;
+  window.DELIVERY_PUBLIC_KEY = PUBLISHABLE_KEY;
 
   const originalFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
