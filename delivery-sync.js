@@ -71,6 +71,21 @@
 
     const target = document.getElementById('products');
     if (!target) return;
+    const checkoutForm = document.getElementById('checkout');
+    checkoutForm?.addEventListener('submit', () => {
+      if (typeof entries !== 'function') return;
+      const manualItems = entries().filter(([product]) => product.requires_stock_confirmation);
+      if (!manualItems.length) return;
+      const notes = document.getElementById('notes');
+      if (!notes) return;
+      const names = manualItems.map(([product]) => product.name).slice(0, 8);
+      const suffix = manualItems.length > names.length ? ', entre outros' : '';
+      const message = 'ATENÇÃO: confirmar disponibilidade na adega antes de aceitar: ' + names.join(', ') + suffix + '.';
+      if (!notes.value.includes('ATENÇÃO: confirmar disponibilidade na adega')) {
+        notes.value = [notes.value.trim(), message].filter(Boolean).join(' | ');
+      }
+    }, true);
+
     const decorate = () => {
       const byId = new Map((window.__LIVE_CATALOG || []).map((product) => [String(product.id), product]));
       target.querySelectorAll('.product[data-product]').forEach((card) => {
