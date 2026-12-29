@@ -110,5 +110,86 @@
     observer.observe(target, { childList: true, subtree: true });
     decorate();
   });
+    // Corrige o catálogo global e adiciona telefone obrigatório ao checkout.
+    const customerLabel = document.querySelector('#customer')?.closest('label');
+    if (customerLabel && !document.getElementById('phone')) {
+      const phoneLabel = document.createElement('label');
+      phoneLabel.textContent = 'WhatsApp / telefone';
+      const phone = document.createElement('input');
+      phone.id = 'phone'; phone.type = 'tel'; phone.required = true;
+      phone.maxLength = 20; phone.autocomplete = 'tel';
+      phone.placeholder = '(11) 99999-9999';
+      phoneLabel.append(phone);
+      customerLabel.insertAdjacentElement('afterend', phoneLabel);
+    }
+
+    const checkoutForm = document.getElementById('checkout');
+    checkoutForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!window.DELIVERY_ORDERS_ENDPOINT || !window.DELIVERY_PUBLIC_KEY) {
+        toast('Integração indisponível. Fale com a adega.');
+        return;
+      }
+      if (!window.__pendingDeliveryExternalId) window.__pendingDeliveryExternalId = crypto.randomUUID();
+      const field = (id) => (document.getElementById(id)?.value || '').trim();
+      const fulfillment = mode() === 'Entrega' ? 'entrega' : 'retirada';
+      const button = document.getElementById('send');
+      const label = button?.querySelector('.hold-label');
+      const oldLabel = label?.textContent || '';
+      if (button) button.disabled = true;
+      if (label) label.textContent = 'Registrando pedido…';
+      try {
+        const response = await fetch(window.DELIVERY_ORDERS_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': window.DELIVERY_PUBLIC_KEY,
+            'Authorization': 'Bearer ' + window.DELIVERY_PUBLIC_KEY,
+          },
+          body: JSON.stringify({
+            external_order_id: window.__pendingDeliveryExternalId,
+            customer_name: field('customer'),
+            customer_phone: field('phone'),
+            fulfillment_type: fulfillment,
+            payment_method: payment(),
+            address: fulfillment === 'entrega' ? {
+              cep: field('cep'), street: field('street'), number: field('number'),
+              district: field('district'), city: field('city'), extra: field('extra'),
+            } : null,
+            notes: field('notes'),
+            items: entries().map(([product, quantity]) => ({
+              sku: product.id, quantity, variant: product.opt || '',
+            })),
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error(result.error || 'Não foi possível registrar o pedido.');
+        const orderId = result.order.id;
+        const notes = document.getElementById('notes');
+        const orderNote = 'Pedido registrado na Gestão: ' + orderId;
+        if (notes && !notes.value.includes(orderId)) notes.value = [notes.value.trim(), orderNote].filter(Boolean).join(' | ');
+        if (typeof enviarPDV === 'function') enviarPDV();
+        const message = buildMessage();
+        const url = 'https://wa.me/' + STORE.whatsapp + '?text=' + encodeURIComponent(message);
+        if (typeof pendingUrl !== 'undefined') pendingUrl = url;
+        if (payment() === 'Pix' && typeof pixReady === 'function' && pixReady()) {
+          try {
+            const code = pixPayload(total() + fee());
+            document.getElementById('pixCode').value = code;
+            renderQr(code);
+            show('pixDialog');
+            return;
+          } catch (_) { toast('Pix indisponível. Solicite a chave no WhatsApp.'); }
+        }
+        location.href = url;
+      } catch (error) {
+        toast(error?.message || 'Falha ao registrar o pedido. Tente novamente.');
+      } finally {
+        if (button) button.disabled = false;
+        if (label) label.textContent = oldLabel;
+      }
+    }, true);
+
 
 })();
