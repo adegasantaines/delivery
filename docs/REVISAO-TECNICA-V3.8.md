@@ -60,3 +60,11 @@ A integração de catálogo com o Supabase foi ativada após esta revisão hist�
 - O cache do PWA foi atualizado para `adega-santa-ines-v3-9`.
 
 **Limite mantido:** o checkout ainda direciona o pedido ao WhatsApp. Não há, nesta etapa, gravação do pedido no banco nem baixa automática de estoque pelo Delivery. Isso depende de um endpoint seguro para criar/confirmar pedidos e validar preço e saldo no servidor.
+
+
+## Atualização de status — 29/12/2026 (V3.10)
+
+- O checkout inclui no texto encaminhado ao WhatsApp os produtos marcados para conferência manual de disponibilidade.
+- O cache do service worker foi atualizado para `adega-santa-ines-v3-10`, para que dispositivos que já instalaram a PWA busquem também a nova versão de `delivery-sync.js`.
+
+O registro central do pedido no Supabase e a baixa automática do estoque pelo Delivery continuam fora desta etapa.
