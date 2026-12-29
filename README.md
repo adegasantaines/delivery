@@ -1,50 +1,30 @@
 # Adega Santa Inês — Delivery
 
-Aplicação web/PWA estática de catálogo e recebimento de pedidos pelo WhatsApp. Esta revisão é a **V3.8 (preparação técnica)**. O catálogo, preços, imagens, layout e fluxo atual do cliente foram preservados.
+Aplicação web/PWA estática publicada no GitHub Pages. O catálogo combina os produtos e imagens locais com os dados comerciais retornados pela função pública `delivery-catalog` do Supabase.
 
-## Publicação no GitHub Pages
+## Publicação
 
-1. Extraia o ZIP.
-2. Envie todo o conteúdo da pasta `delivey-main/` para a raiz (`/`) do repositório GitHub, sem enviar a pasta externa como subpasta.
-3. Em **Settings → Pages**, confirme branch `main` e pasta `/(root)`.
-4. Aguarde a publicação. O `sw.js` agora usa um identificador de cache novo (`adega-santa-ines-v3-8`) para solicitar os arquivos atualizados aos dispositivos.
+O repositório é servido pelo GitHub Pages a partir da branch `main` e da raiz do projeto. O service worker usa o identificador de cache `adega-santa-ines-v3-9` para buscar a versão atualizada dos arquivos.
 
-## Estado confirmado nesta revisão
+## Integração atual com a Gestão
 
-- Catálogo incorporado no `index.html` (179 registros no arquivo recebido; alguns podem representar variantes/SKUs distintos).
-- Carrinho local no navegador.
-- Checkout para entrega ou retirada.
-- Consulta de CEP via ViaCEP.
-- Montagem do pedido e abertura do WhatsApp.
-- PWA com `manifest.webmanifest` e `sw.js`.
-- Não há integração ativa com Supabase nem API de catálogo configurada.
-- `window.STORE.catalogEndpoint` permanece vazio e reservado para futura API.
-- Existe uma chamada opcional para `PDV.url` em `/api/pedidos-site`, mas `PDV.url` está vazio no código entregue; portanto, essa integração não está ativa. A chamada atual é assíncrona e não confirma ao cliente se o backend gravou o pedido.
+- A função `delivery-catalog` consulta os produtos ativos no Supabase e devolve somente campos destinados ao catálogo público.
+- Produtos com `active = false` não aparecem no Delivery.
+- Produtos com `stock_control = true` só aparecem como disponíveis quando o saldo registrado é maior que zero. Com saldo zero, não podem ser adicionados à sacola.
+- Produtos com `stock_control = false` continuam aceitando pedidos, mas mostram o aviso **“Disponibilidade a confirmar pela adega”**. A equipe precisa confirmar manualmente o saldo antes de aceitar o pedido.
+- As imagens e os detalhes comerciais locais são preservados e associados aos produtos pelo SKU.
+- A chave pública usada no navegador é publishable. A chave `service_role` permanece somente no ambiente da Edge Function.
 
-## Configurações comerciais
+## Limite importante do fluxo de pedidos
 
-O objeto `window.STORE` no primeiro script de `index.html` contém dados públicos da loja, taxa, pedido mínimo, área e configuração de pedidos. Confira esses valores antes de publicar. Não foram alterados nesta revisão.
+O checkout ainda monta o pedido e abre o WhatsApp. **Ele não grava o pedido nas tabelas do Supabase nem baixa o estoque automaticamente.** A confirmação manual mencionada acima acontece pela equipe da adega no atendimento. A próxima integração necessária para automatizar esse processo é uma API autenticada/idempotente para registrar e acompanhar pedidos, recalcular preço e disponibilidade no servidor e definir a baixa de estoque de forma transacional.
 
-## Segurança e integração futura
-
-Este site é publicado como arquivos estáticos no GitHub Pages. Não coloque senha PostgreSQL, `service_role`, secret key ou credenciais administrativas no HTML, JavaScript, manifesto ou service worker.
-
-A integração correta com a Gestão deve usar uma API/backend confiável. O navegador deve enviar somente IDs de produtos, quantidades, opções e dados necessários do cliente. O backend deve:
-- buscar preço e disponibilidade diretamente no banco;
-- recalcular subtotal, taxa e total;
-- validar a área/modalidade de entrega;
-- criar identificador idempotente e impedir pedidos duplicados;
-- gravar o pedido com controle transacional;
-- definir explicitamente quando debitar estoque, evitando baixa duplicada;
-- manter o WhatsApp como canal de comunicação, sem tratá-lo como comprovante de gravação.
-
-Não conecte o navegador diretamente às tabelas administrativas `sales` ou `stock_movements`.
+Não conecte o navegador público diretamente às tabelas administrativas `sales` ou `stock_movements`.
 
 ## Arquivos importantes
 
 - `index.html`: catálogo, carrinho, checkout e fluxo de WhatsApp.
-- `assets/imagens/`: imagens de produtos.
-- `manifest.webmanifest`: metadados PWA.
+- `delivery-sync.js`: consulta o catálogo ao vivo e associa os dados remotos às imagens/detalhes locais; exibe o aviso de conferência manual.
 - `sw.js`: cache do aplicativo.
-- `INTEGRACAO-FUTURA.md`: arquitetura proposta.
-- `docs/REVISAO-TECNICA-V3.8.md`: diagnóstico desta revisão.
+- `assets/imagens/`: imagens locais dos produtos.
+- `docs/REVISAO-TECNICA-V3.8.md`: diagnóstico da revisão anterior, com atualização de status ao final.
