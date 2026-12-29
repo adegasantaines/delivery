@@ -137,6 +137,12 @@
       if (!window.__pendingDeliveryExternalId) window.__pendingDeliveryExternalId = crypto.randomUUID();
       const field = (id) => (document.getElementById(id)?.value || '').trim();
       const fulfillment = mode() === 'Entrega' ? 'entrega' : 'retirada';
+      const notesField = document.getElementById('notes');
+      const manualItems = entries().filter(([product]) => product.requires_stock_confirmation);
+      if (manualItems.length && notesField && !notesField.value.includes('ATENÇÃO: confirmar disponibilidade na adega')) {
+        const names = manualItems.map(([product]) => product.name).slice(0, 8).join(', ');
+        notesField.value = [notesField.value.trim(), 'ATENÇÃO: confirmar disponibilidade na adega antes de aceitar: ' + names + '.'].filter(Boolean).join(' | ');
+      }
       const button = document.getElementById('send');
       const label = button?.querySelector('.hold-label');
       const oldLabel = label?.textContent || '';
