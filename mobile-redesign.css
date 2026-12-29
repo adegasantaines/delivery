@@ -200,3 +200,18 @@ form input:not([type=radio],[type=checkbox]),form textarea,dialog textarea{backg
   .product .add:after{font-size:10px!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Overrides finais com especificidade acima dos estilos legados */
+#products .product{display:flex!important;flex-direction:column!important;height:100%!important;min-width:0!important;overflow:hidden!important}
+#products .product-photo{height:auto!important;aspect-ratio:1/1!important;flex:0 0 auto!important}
+#products .product-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important}
+#products .product h3{display:-webkit-box!important;-webkit-line-clamp:3!important;overflow:hidden!important;max-height:4.05em!important}
+#products .product .detail{min-height:31px!important;max-height:34px!important;overflow:hidden!important}
+#products .product .stock-confirmation{display:block!important;width:100%!important;box-sizing:border-box!important;margin:0 0 9px!important;padding:6px 8px!important;border:1px solid #f2e2b9!important;border-radius:9px!important;background:#fff8e8!important;color:#79550e!important;font-size:10px!important;font-weight:650!important;line-height:1.3!important}
+#products .product .product-bottom{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;width:100%!important;margin-top:auto!important}
+#products .product .price{display:block!important;width:100%!important;font-size:clamp(16px,4.3vw,19px)!important;white-space:nowrap!important;color:#94640d!important}
+#products .product .add{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;height:39px!important;min-height:39px!important;padding:0 10px!important;margin:0!important;border:0!important;border-radius:11px!important;background:#e8b12b!important;color:#2d210b!important;font-size:0!important;line-height:1!important;white-space:nowrap!important}
+#products .product .add:after{content:"Adicionar à sacola"!important;font-size:11px!important;font-weight:800!important}
+#products .product .add:disabled{background:#eceeea!important;color:#737b75!important}
+#products .product .add:disabled:after{content:"Indisponível"!important}
+#products .product .qty-inline{display:block!important;min-height:14px!important;margin:6px 0 0!important}
