@@ -46,3 +46,17 @@ Antes de ativar integração, implementar e testar uma API/backend autenticado c
 - política de cancelamento/estorno que reverta estoque uma única vez.
 
 Não inserir `service_role`, senha PostgreSQL ou secret key no GitHub Pages.
+
+
+---
+
+## Atualização de status — 29/12/2026 (V3.9)
+
+A integração de catálogo com o Supabase foi ativada após esta revisão histórica:
+
+- `delivery-sync.js` configura e consulta a função `delivery-catalog` do Supabase.
+- A função consulta produtos ativos e retorna `stock_control`, `stock_status` e `requires_stock_confirmation`.
+- Produtos inativos não são publicados. Produtos com controle físico são disponibilizados somente com saldo positivo. Produtos sem controle físico permanecem no catálogo com aviso explícito de conferência manual.
+- O cache do PWA foi atualizado para `adega-santa-ines-v3-9`.
+
+**Limite mantido:** o checkout ainda direciona o pedido ao WhatsApp. Não há, nesta etapa, gravação do pedido no banco nem baixa automática de estoque pelo Delivery. Isso depende de um endpoint seguro para criar/confirmar pedidos e validar preço e saldo no servidor.
