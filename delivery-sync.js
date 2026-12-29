@@ -442,4 +442,9 @@
   // Ajustes finais dos cards: evitar estouro horizontal e uniformizar a grade mobile.
 
 
+  // Folha final do redesign mobile: carregada depois dos estilos legados.
+  const mobileTheme = document.createElement('link');
+  mobileTheme.rel = 'stylesheet';
+  mobileTheme.href = './mobile-redesign.css?v=20261229';
+  document.head.appendChild(mobileTheme);
 })();
