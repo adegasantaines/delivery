@@ -4,7 +4,7 @@ Aplicação web/PWA estática publicada no GitHub Pages. O catálogo combina os 
 
 ## Publicação
 
-O repositório é servido pelo GitHub Pages a partir da branch `main` e da raiz do projeto. O service worker usa o identificador de cache `adega-santa-ines-v3-11` para buscar a versão atualizada dos arquivos.
+O repositório é servido pelo GitHub Pages a partir da branch `main` e da raiz do projeto. O service worker usa o identificador de cache `adega-santa-ines-v3-16` para buscar a versão atualizada dos arquivos.
 
 ## Integração atual com a Gestão
 
