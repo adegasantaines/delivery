@@ -143,13 +143,18 @@
     const merged = remote.map((product) => {
       const sku = String(product.sku || product.id);
       const local = localBySku.get(sku) || {};
-      return {
+      const mergedProduct = {
         ...local,
         ...product,
         id: sku,
         image: product.image_url || local.image || '',
         fallbackImage: local.fallbackImage || '',
       };
+      // Corrige a descrição divergente deste produto no catálogo público.
+      if (/^Heineken Long Neck.*Caixa com 6 unidades/i.test(String(mergedProduct.name || ''))) {
+        mergedProduct.detail = 'Caixa com 6 garrafas · 330 ml';
+      }
+      return mergedProduct;
     });
 
     // Dados públicos usados para os avisos de disponibilidade do catálogo.
@@ -431,5 +436,147 @@
     setTimeout(renderSuggestions,900);
   },{once:true});
 
+
+
+  // Ajustes finais dos cards: evitar estouro horizontal e uniformizar a grade mobile.
+  const cardFix = document.createElement('style');
+  cardFix.textContent = `
+    #products.products{
+      align-items:stretch!important;
+      grid-auto-rows:1fr!important;
+      gap:12px!important;
+    }
+    #products .product{
+      display:flex!important;
+      flex-direction:column!important;
+      width:100%!important;
+      min-width:0!important;
+      min-height:0!important;
+      height:100%!important;
+      overflow:hidden!important;
+      border-radius:17px!important;
+      background:#fff!important;
+      border:1px solid #e4e8e2!important;
+      box-shadow:0 3px 14px #1b28100b!important;
+    }
+    #products .product-photo{
+      flex:0 0 168px!important;
+      height:168px!important;
+      min-height:168px!important;
+      width:100%!important;
+      background:#fff!important;
+      border-bottom:1px solid #f0eee8!important;
+    }
+    #products .product-photo img{
+      width:100%!important;
+      height:100%!important;
+      max-width:100%!important;
+      object-fit:contain!important;
+      padding:10px!important;
+    }
+    #products .product-body{
+      display:flex!important;
+      flex:1 1 auto!important;
+      flex-direction:column!important;
+      align-items:stretch!important;
+      min-width:0!important;
+      padding:12px!important;
+      gap:0!important;
+      background:#fff!important;
+    }
+    #products .product h3{
+      display:-webkit-box!important;
+      -webkit-box-orient:vertical!important;
+      -webkit-line-clamp:3!important;
+      overflow:hidden!important;
+      min-height:0!important;
+      margin:0 0 5px!important;
+      font-size:14px!important;
+      line-height:1.32!important;
+      overflow-wrap:anywhere!important;
+      color:#292f2e!important;
+    }
+    #products .product .detail{
+      min-height:34px!important;
+      margin:0 0 9px!important;
+      font-size:12px!important;
+      line-height:1.4!important;
+      color:#727b78!important;
+    }
+    #products .product .stock-confirmation{
+      display:block!important;
+      width:100%!important;
+      box-sizing:border-box!important;
+      margin:0 0 10px!important;
+      padding:7px 9px!important;
+      border-radius:10px!important;
+      background:#fff3d9!important;
+      color:#805600!important;
+      font-size:11px!important;
+      line-height:1.35!important;
+      font-weight:700!important;
+      overflow-wrap:anywhere!important;
+    }
+    #products .product .product-bottom{
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr) auto!important;
+      align-items:center!important;
+      justify-content:stretch!important;
+      gap:7px!important;
+      width:100%!important;
+      min-width:0!important;
+      margin-top:auto!important;
+    }
+    #products .product .price{
+      min-width:0!important;
+      font-size:clamp(15px,4.1vw,19px)!important;
+      line-height:1.15!important;
+      letter-spacing:-.35px!important;
+      white-space:nowrap!important;
+      color:#9a690d!important;
+    }
+    #products .product .add{
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      box-sizing:border-box!important;
+      width:auto!important;
+      min-width:82px!important;
+      max-width:100%!important;
+      height:42px!important;
+      min-height:42px!important;
+      padding:0 11px!important;
+      margin:0!important;
+      border:0!important;
+      border-radius:12px!important;
+      background:#e9b12b!important;
+      color:#302108!important;
+      font-size:0!important;
+      line-height:1!important;
+      white-space:nowrap!important;
+      flex:none!important;
+    }
+    #products .product .add::after{
+      content:'Escolher'!important;
+      font-size:12px!important;
+      font-weight:800!important;
+    }
+    #products .product .qty-inline{
+      min-height:15px!important;
+      margin-top:7px!important;
+      font-size:11px!important;
+      line-height:1.3!important;
+    }
+    @media(max-width:380px){
+      #products.products{gap:9px!important}
+      #products .product-photo{flex-basis:145px!important;height:145px!important;min-height:145px!important}
+      #products .product-body{padding:9px!important}
+      #products .product h3{font-size:13px!important}
+      #products .product .price{font-size:15px!important}
+      #products .product .add{min-width:74px!important;padding:0 8px!important}
+      #products .product .add::after{font-size:11px!important}
+    }
+  `;
+  document.head.append(cardFix);
 
 })();
