@@ -2,6 +2,28 @@
    A chave abaixo é publishable (pública); nunca coloque service_role neste arquivo. */
 (() => {
   'use strict';
+
+  // Microinterações leves para uma experiência mais fluida no celular e desktop.
+  const motionStyle = document.createElement('style');
+  motionStyle.textContent = `
+    :root{scroll-behavior:smooth}
+    button,.chip,.product,.suggestion-card,.cartbar,.bottom button{transition:transform .16s ease,box-shadow .2s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}
+    button:not(:disabled):active,.chip:active,.suggestion-card:active{transform:scale(.97)}
+    button:disabled{cursor:not-allowed;opacity:.58}
+    :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #e9b12b!important;outline-offset:3px}
+    .product:hover,.suggestion-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #17221a15}
+    .chip{transition:transform .16s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+    .detail-sheet[open],.asi-product-sheet[open]{animation:asi-sheet-in .24s cubic-bezier(.2,.75,.25,1) both}
+    .detail-sheet::backdrop,.asi-product-sheet::backdrop{animation:asi-backdrop-in .2s ease both}
+    @keyframes asi-sheet-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes asi-backdrop-in{from{opacity:0}to{opacity:1}}
+    .cartbar{animation:asi-cart-in .22s ease both}
+    @keyframes asi-cart-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .bottom button:focus-visible,.chip:focus-visible{outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  `;
+  document.head.append(motionStyle);
+
   const STORE = window.STORE;
   const LOCAL = Array.isArray(window.CATALOG) ? window.CATALOG : [];
   const SUPABASE_URL = 'https://grxznjgqayvndovikjwj.supabase.co';
