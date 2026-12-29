@@ -62,4 +62,36 @@
       headers: responseHeaders,
     });
   };
+  // Sinaliza no cartão os produtos que aceitam pedido com confirmação manual.
+  // A confirmação da disponibilidade acontece diretamente com a equipe da adega.
+  window.addEventListener('DOMContentLoaded', () => {
+    const style = document.createElement('style');
+    style.textContent = '.stock-confirmation{display:block;margin-top:7px;padding:6px 9px;border-radius:8px;background:#fff4db;color:#805400;font-size:12px;line-height:1.35;font-weight:600}';
+    document.head.append(style);
+
+    const target = document.getElementById('products');
+    if (!target) return;
+    const decorate = () => {
+      const byId = new Map((window.__LIVE_CATALOG || []).map((product) => [String(product.id), product]));
+      target.querySelectorAll('.product[data-product]').forEach((card) => {
+        const product = byId.get(String(card.dataset.product));
+        const existing = card.querySelector('.stock-confirmation');
+        if (!product?.requires_stock_confirmation) {
+          existing?.remove();
+          return;
+        }
+        if (existing) return;
+        const note = document.createElement('small');
+        note.className = 'stock-confirmation';
+        note.textContent = 'Disponibilidade a confirmar pela adega';
+        const body = card.querySelector('.product-body');
+        const bottom = body?.querySelector('.product-bottom');
+        if (body) body.insertBefore(note, bottom || null);
+      });
+    };
+    const observer = new MutationObserver(decorate);
+    observer.observe(target, { childList: true, subtree: true });
+    decorate();
+  });
+
 })();
