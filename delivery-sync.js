@@ -606,3 +606,30 @@
   document.head.appendChild(homeMerchandising);
 
 })();
+// Padrão visual unificado dos cards: fundo branco, arte centralizada e tamanho único
+// (quadrado) nos cards da grade e nos cards de destaque. Carregado por último para
+// vencer os estilos anteriores (HTML, service worker e mobile-redesign).
+(() => {
+  const style = document.createElement('style');
+  style.id = 'asi-card-unify';
+  style.textContent = `
+    html body .product, html body #products .product, html body .asi-feature-card, html body .asi-suggestion, html body .asi-campaign-card, html body .asi-brand-card{background:#fff!important}
+    html body .product-photo,html body #products .product-photo,html body .product .product-photo,html body .asi-feature-photo,html body .asi-suggestion-photo{
+      background:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;
+      width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:1/1!important;
+      padding:0!important;margin:0!important;overflow:hidden!important;border-radius:0!important;box-shadow:none!important}
+    html body .product-photo img,html body #products .product-photo img,html body .asi-feature-photo img,html body .asi-suggestion img{
+      display:block!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;
+      object-fit:contain!important;object-position:center center!important;margin:0 auto!important;
+      padding:10px!important;background:#fff!important;transform:none!important;filter:none!important;opacity:1!important}
+    html body .product-photo .photo-label, html body .product-photo .photo-provisional{display:none!important}
+    html body .asi-feature-card{flex:0 0 160px!important;width:160px!important;max-width:160px!important;min-width:160px!important;align-items:stretch!important}
+    html body .asi-feature-card strong{min-height:34px}
+    html body .asi-suggestion img{height:auto!important;aspect-ratio:1/1!important}
+    html body .asi-suggestion{flex:0 0 150px}
+  `;
+  document.head.append(style);
+  // Outros scripts adicionam estilos depois; mantém este bloco sempre por último no <head>.
+  const keepLast = () => { if (document.head.lastElementChild !== style) document.head.append(style); };
+  new MutationObserver(keepLast).observe(document.head, { childList: true });
+})();
