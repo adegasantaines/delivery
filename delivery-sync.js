@@ -302,11 +302,17 @@
         if (notes && !notes.value.includes(orderId)) notes.value = [notes.value.trim(), orderNote].filter(Boolean).join(' | ');
         if (typeof enviarPDV === 'function') enviarPDV();
         const message = buildMessage();
+        const orderAmount = total() + fee();
         const url = 'https://wa.me/' + STORE.whatsapp + '?text=' + encodeURIComponent(message);
         if (typeof pendingUrl !== 'undefined') pendingUrl = url;
+
+        // Limpa a sacola somente depois que a Gestão confirmou o registro do pedido.
+        // A mensagem e o valor do pedido já foram montados antes de zerar os itens.
+        for (const [product] of entries()) setQty(product.key, 0);
+
         if (payment() === 'Pix' && typeof pixReady === 'function' && pixReady()) {
           try {
-            const code = pixPayload(total() + fee());
+            const code = pixPayload(orderAmount);
             document.getElementById('pixCode').value = code;
             renderQr(code);
             show('pixDialog');
