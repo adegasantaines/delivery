@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-25';
+const CACHE='adega-santa-ines-v3-26';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -18,7 +18,7 @@ self.addEventListener('fetch',e=>{
         // Botão simples: a navegação para o WhatsApp acontece no próprio toque,
         // sem temporizador, animação ou requestAnimationFrame.
         html=html.replace(/<button type="button" class="gold wide hold" id="send"[^>]*>[\s\S]*?<\/button>/,
-          '<button type="button" class="gold wide" id="send">Enviar pedido pelo WhatsApp ↗</button>');
+          '<a href="https://wa.me/5511960186407" class="gold wide" id="send" role="button" style="display:block;text-align:center;text-decoration:none">Enviar pedido pelo WhatsApp ↗</a>');
 
         // Remove o antigo listener que exigia segurar o botão por 900 ms.
         const holdStart="(function(){var b=$('send'),fill=b.querySelector('.hold-fill')";
@@ -76,7 +76,7 @@ self.addEventListener('fetch',e=>{
     else if(pay==='Débito'||pay==='Crédito') instruction=delivery?'Pagamento na entrega: o motoboy levará a máquina de cartão.':'Pagamento com cartão no balcão, no momento da retirada.';
     else instruction=delivery?'Pagamento em dinheiro na entrega. Informe abaixo se precisa de troco.':'Pagamento em dinheiro no balcão, na retirada. Informe abaixo se precisa de troco.';
     $('pixInfo').textContent=instruction;
-    $('send').disabled=!window.STORE.acceptingOrders||!window.count();
+    $('send').setAttribute('aria-disabled',String(!window.STORE.acceptingOrders||!window.count()));
   };
   window.buildMessage=function(){
     const delivery=document.querySelector('input[name=mode]:checked')?.value==='Entrega';
@@ -125,14 +125,15 @@ self.addEventListener('fetch',e=>{
   });
   // No iPhone, processa o toque diretamente no botão em vez de depender do submit do formulário.
   $('send').addEventListener('click',function(e){
-    e.preventDefault();
     const form=$('checkout');
-    if(!form.reportValidity()) return;
-    if(!window.count()||!window.STORE.acceptingOrders) return;
-    if(window.total()<Number(window.STORE.minOrder||0)){window.toast('Pedido mínimo: '+money(window.STORE.minOrder));return;}
+    if(!form.reportValidity()){e.preventDefault();return;}
+    if(!window.count()||!window.STORE.acceptingOrders){e.preventDefault();return;}
+    if(window.total()<Number(window.STORE.minOrder||0)){e.preventDefault();window.toast('Pedido mínimo: '+money(window.STORE.minOrder));return;}
     window.enviarPDV();
     const url='https://wa.me/'+window.STORE.whatsapp+'?text='+encodeURIComponent(window.buildMessage());
+    this.href=url;
     if(document.querySelector('input[name=payment]:checked')?.value==='Pix'&&window.pixReady()){
+      e.preventDefault();
       try{
         const code=window.pixPayload(window.total()+window.fee());
         $('pixCode').value=code;
@@ -142,18 +143,18 @@ self.addEventListener('fetch',e=>{
         return;
       }catch(err){
         window.toast('Não foi possível montar o QR Code. O pedido será aberto no WhatsApp para combinar o Pix.');
+        // O href já contém o pedido completo; deixa o navegador seguir o link.
       }
     }
-    window.location.href=url;
   });
-  $('pixContinue').addEventListener('click',function(e){
-    e.preventDefault();
-    if(window.pendingUrl) window.location.href=window.pendingUrl;
+  $('pixContinue').addEventListener('click',function(){
+    this.href=window.pendingUrl||'https://wa.me/'+window.STORE.whatsapp;
   });
   window.addEventListener('DOMContentLoaded',window.updateCheckout);
   window.updateCheckout();
 })();
 </script>`;
+        html=html.replace('<button type="button" class="gold wide" id="pixContinue">Abrir WhatsApp e enviar comprovante ↗</button>','<a class="gold wide" id="pixContinue" href="https://wa.me/5511960186407" role="button" style="display:block;text-align:center;text-decoration:none">Abrir WhatsApp e enviar comprovante ↗</a>');
         html=html.replace('</body>',checkoutPatch+'</body>');
 
         const headers=new Headers(network.headers);
