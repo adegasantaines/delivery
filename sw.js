@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-26';
+const CACHE='adega-santa-ines-v3-27';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -154,7 +154,7 @@ self.addEventListener('fetch',e=>{
   window.updateCheckout();
 })();
 </script>`;
-        html=html.replace('<button type="button" class="gold wide" id="pixContinue">Abrir WhatsApp e enviar comprovante ↗</button>','<a class="gold wide" id="pixContinue" href="https://wa.me/5511960186407" role="button" style="display:block;text-align:center;text-decoration:none">Abrir WhatsApp e enviar comprovante ↗</a>');
+        html=html.replace('<button class="gold wide" id="pixContinue">Abrir WhatsApp e enviar comprovante ↗</button>','<a class="gold wide" id="pixContinue" href="https://wa.me/5511960186407" role="button" style="display:block;text-align:center;text-decoration:none">Abrir WhatsApp e enviar comprovante ↗</a>');
         html=html.replace('</body>',checkoutPatch+'</body>');
 
         const headers=new Headers(network.headers);
