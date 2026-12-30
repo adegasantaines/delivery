@@ -237,3 +237,50 @@ form input:not([type=radio],[type=checkbox]),form textarea,dialog textarea{backg
 #asi-coca-feature .asi-feature-head h2{color:#b21f2d}
 #asi-coca-feature .asi-feature-card b{color:#b21f2d}
 #asi-coca-feature .asi-feature-card small{color:#a52b34}
+
+/* v21 — padrão definitivo das imagens em cards (mobile e desktop) */
+#products .product,
+.asi-feature-card {background:#fff!important}
+#products .product-photo,
+.product .product-photo,
+.asi-feature-photo {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:clamp(144px, 42vw, 176px)!important;
+  min-height:0!important;
+  max-height:176px!important;
+  aspect-ratio:1/1!important;
+  padding:8px!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  border-radius:12px!important;
+}
+#products .product-photo img,
+.product .product-photo img,
+.asi-feature-photo img {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+}
+#products .product {display:flex!important;flex-direction:column!important;height:100%!important}
+#products .product-body {display:flex!important;flex:1 1 auto!important;flex-direction:column!important;background:#fff!important}
+#products .product .product-bottom {margin-top:auto!important}
+.asi-feature-photo {height:132px!important;max-height:132px!important;flex:none!important;background:#fff!important}
+@media(min-width:601px){
+  #products .product-photo,.product .product-photo {height:176px!important;max-height:176px!important}
+}
+@media(max-width:380px){
+  #products .product-photo,.product .product-photo {height:144px!important;max-height:144px!important}
+}
