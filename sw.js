@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-24';
+const CACHE='adega-santa-ines-v3-25';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -18,7 +18,7 @@ self.addEventListener('fetch',e=>{
         // Botão simples: a navegação para o WhatsApp acontece no próprio toque,
         // sem temporizador, animação ou requestAnimationFrame.
         html=html.replace(/<button type="button" class="gold wide hold" id="send"[^>]*>[\s\S]*?<\/button>/,
-          '<button type="submit" class="gold wide" id="send">Enviar pedido pelo WhatsApp ↗</button>');
+          '<button type="button" class="gold wide" id="send">Enviar pedido pelo WhatsApp ↗</button>');
 
         // Remove o antigo listener que exigia segurar o botão por 900 ms.
         const holdStart="(function(){var b=$('send'),fill=b.querySelector('.hold-fill')";
@@ -122,6 +122,33 @@ self.addEventListener('fetch',e=>{
   };
   document.addEventListener('change',e=>{
     if(e.target.matches('input[name=mode],input[name=payment]')) window.updateCheckout();
+  });
+  // No iPhone, processa o toque diretamente no botão em vez de depender do submit do formulário.
+  $('send').addEventListener('click',function(e){
+    e.preventDefault();
+    const form=$('checkout');
+    if(!form.reportValidity()) return;
+    if(!window.count()||!window.STORE.acceptingOrders) return;
+    if(window.total()<Number(window.STORE.minOrder||0)){window.toast('Pedido mínimo: '+money(window.STORE.minOrder));return;}
+    window.enviarPDV();
+    const url='https://wa.me/'+window.STORE.whatsapp+'?text='+encodeURIComponent(window.buildMessage());
+    if(document.querySelector('input[name=payment]:checked')?.value==='Pix'&&window.pixReady()){
+      try{
+        const code=window.pixPayload(window.total()+window.fee());
+        $('pixCode').value=code;
+        window.renderQr(code);
+        window.pendingUrl=url;
+        window.show('pixDialog');
+        return;
+      }catch(err){
+        window.toast('Não foi possível montar o QR Code. O pedido será aberto no WhatsApp para combinar o Pix.');
+      }
+    }
+    window.location.href=url;
+  });
+  $('pixContinue').addEventListener('click',function(e){
+    e.preventDefault();
+    if(window.pendingUrl) window.location.href=window.pendingUrl;
   });
   window.addEventListener('DOMContentLoaded',window.updateCheckout);
   window.updateCheckout();
