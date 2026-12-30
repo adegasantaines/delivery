@@ -497,15 +497,15 @@
     };
     const renderFeatureRails=()=>{
       const items=catalog().filter(p=>p.active!==false&&p.delivery_enabled!==false&&Number(p.price)>0);
-      const vodkaCombos=items.filter(p=>String(p.category||'').toLocaleLowerCase('pt-BR').includes('combo')&&String(p.category||'').toLocaleLowerCase('pt-BR').includes('vodka'));
-      const premiumBottles=items.filter(p=>['whiskies','gins','licores e aperitivos'].includes(String(p.category||'').toLocaleLowerCase('pt-BR'))&&Number(p.price)>=75);
-      const vodkaPicks=[...vodkaCombos.sort((a,b)=>Number(b.price)-Number(a.price)),...premiumBottles.sort((a,b)=>Number(b.price)-Number(a.price))].slice(0,12);
+      // Barra de combos: só combos (vodka, whisky e gin), do mais barato para o mais caro.
+      const comboPicks=items.filter(p=>String(p.category||'').toLocaleLowerCase('pt-BR').startsWith('combos'))
+        .sort((a,b)=>Number(a.price)-Number(b.price)).slice(0,12);
       const beerCases=items.filter(p=>{
         const category=String(p.category||'').toLocaleLowerCase('pt-BR');
         const name=String(p.name||'').toLocaleLowerCase('pt-BR');
         return category==='fardos'||(category==='cervejas'&&/(caixa|fardo|pack|combo)/i.test(name));
       }).sort((a,b)=>Number(a.price)-Number(b.price)).slice(0,12);
-      makeRail('asi-vodka-feature','Combos de vodka & garrafas premium','Combos especiais e rótulos selecionados',vodkaPicks);
+      makeRail('asi-vodka-feature','Combos especiais','Vodka, whisky e gin prontos para servir',comboPicks);
       makeRail('asi-beer-feature','Combos & fardos de cerveja','Opções com ótimo custo-benefício',beerCases);
       const cocaProducts=items.filter(p=>String(p.category||'')==='Refrigerantes'&&/^Coca-Cola/i.test(String(p.name||''))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
       makeRail('asi-coca-feature','Coca-Cola em destaque','Lata e garrafa de 2 litros · tradicional e zero',cocaProducts);

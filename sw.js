@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-36';
+const CACHE='adega-santa-ines-v3-37';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -45,7 +45,7 @@ self.addEventListener('fetch',e=>{
         if(!html.includes('id="productDialog"')) html=html.replace('<dialog id="cartDialog">',productDialog+'<dialog id="cartDialog">');
 
         const detailFunction = "function openProductDialog(p){const url=p.image||p.fallbackImage||(S.externalImages?p.referenceImage:'');$('productDialogImage').src=url||'';$('productDialogImage').alt=p.name;$('productDialogCategory').textContent=p.category||'Produto';$('productDialogName').textContent=p.name;$('productDialogDetail').textContent=[p.variant,p.detail].filter(Boolean).join(' · ');$('productDialogPrice').textContent=p.price===null?'Preço a definir':money(p.price);$('productDialogAdd').disabled=!active(p)||!S.acceptingOrders;$('productDialogAdd').onclick=()=>{if(!active(p)||!S.acceptingOrders)return;setQty(p.id,(Number(cart[p.id])||0)+1);toast('Adicionado à sacola');$('productDialog').close()};show('productDialog')}";
-        if(!html.includes('function openProductDialog')) html=html.replace('function renderCart(){',detailFunction+'\\nfunction renderCart(){');
+        if(!html.includes('function openProductDialog')) html=html.replace('function renderCart(){',detailFunction+'\nfunction renderCart(){');
 
         const oldChips = "function renderChips(){const n=$('chips');n.replaceChildren();for(const c of categories){if(c!=='Todos'&&!all.some(p=>p.category===c&&visible(p)))continue;const b=el('button','chip'+(category===c?' active':''),c);b.type='button';b.setAttribute('aria-pressed',String(category===c));b.onclick=()=>selectCat(c);n.append(b)}}";
         const newChips = "function renderChips(){const n=$('chips');n.replaceChildren();for(const c of categories){if(c!=='Todos'&&!all.some(p=>p.category===c&&visible(p)))continue;const p=all.find(x=>visible(x)&&x.category===c&&(x.image||x.fallbackImage||x.referenceImage));const b=el('button','chip'+(category===c?' active':''));b.type='button';b.setAttribute('aria-pressed',String(category===c));const img=el('img');img.alt='';img.loading='lazy';img.decoding='async';const chosen=p||all.find(x=>visible(x)&&(x.image||x.fallbackImage));img.src=c==='Todos'?(chosen?.image||chosen?.fallbackImage||''):(p?.image||p?.fallbackImage||p?.referenceImage||'');if(img.src)b.append(img);b.append(el('span','',c));b.onclick=()=>selectCat(c);n.append(b)}}";
