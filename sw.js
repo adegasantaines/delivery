@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-23';
+const CACHE='adega-santa-ines-v3-24';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -34,6 +34,100 @@ self.addEventListener('fetch',e=>{
           "const categories=['Todos','Combos de whisky','Combos de gin','Carvão e acessórios','Cervejas','Fardos','Whiskies','Gins','Licores e aperitivos','Refrigerantes','Energéticos','Ice e chopp de vinho','Cigarros','Tabacaria','Salgadinhos','Vinhos','Cachaças'];");
         html=html.replace("const featured=['p072','p067','p069','p075','p035','p036','p038','p001','p049','p056'];",
           "const featured=['p075','p076','p077','p078','p079','p080','p081','p082','p083','p090','p091','p092','p093','p094','p095','pgc01','pgc02','pgc03','pgc04','pgc05','pgc06','pgc07','p124','p125','p126','p127','p035','p036','p038','p001','p049','p056'];");
+
+
+        // Checkout: pagamento por modalidade, taxa de serviço e mensagem legível.
+        html=html.replace(
+          '<div class="choices payment"><label><input type="radio" name="payment" value="Pix" checked> Pix</label><label><input type="radio" name="payment" value="Débito"> Débito</label><label><input type="radio" name="payment" value="Crédito"> Crédito</label></div>',
+          '<div class="choices payment"><label><input type="radio" name="payment" value="Pix" checked> Pix antecipado</label><label><input type="radio" name="payment" value="Débito"> Débito</label><label><input type="radio" name="payment" value="Crédito"> Crédito</label><label><input type="radio" name="payment" value="Dinheiro"> Dinheiro</label></div>'
+        );
+        html=html.replace(
+          '<div class="total-line"><span>Entrega</span><b id="fee"></b></div>',
+          '<div class="total-line"><span>Entrega</span><b id="fee"></b></div><div class="total-line"><span>Taxa de serviço</span><b id="serviceFee"></b></div>'
+        );
+        html=html.replace(
+          '<div id="pixInfo" class="notice"></div>',
+          '<div id="pixInfo" class="notice"></div><label id="changeField" hidden>Troco para quanto? (opcional)<input id="changeFor" inputmode="decimal" placeholder="Ex.: 200,00" maxlength="12"></label>'
+        );
+        const checkoutPatch = String.raw\`<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const deliveryAmount=()=>document.querySelector('input[name=mode]:checked')?.value==='Entrega'?Number(window.STORE.deliveryFee||0):0;
+  const serviceAmount=()=>0.99;
+  window.fee=()=>deliveryAmount()+serviceAmount();
+  window.updateCheckout=function(){
+    const delivery=document.querySelector('input[name=mode]:checked')?.value==='Entrega';
+    const pay=document.querySelector('input[name=payment]:checked')?.value||'Pix';
+    const hasAlcohol=window.entries().some(([p])=>p.alcohol!==false&&!['Refrigerantes','Energéticos'].includes(p.category));
+    $('addressFields').hidden=!delivery;
+    for(const id of ['street','number','district','city'])$(id).required=delivery;
+    $('checkoutSubtotal').textContent=money(window.total());
+    $('fee').textContent=money(deliveryAmount());
+    $('serviceFee').textContent=money(serviceAmount());
+    $('finalTotal').textContent=money(window.total()+deliveryAmount()+serviceAmount());
+    $('prepCheckout').textContent='Prazo de separação e entrega confirmado pela adega no WhatsApp.';
+    $('ageCheck').hidden=!hasAlcohol;
+    $('adult').required=hasAlcohol;
+    $('changeField').hidden=pay!=='Dinheiro';
+    $('changeFor').required=false;
+    let instruction='';
+    if(pay==='Pix') instruction='Pix antecipado obrigatório para retirada e entrega. O QR Code e o código Pix aparecem antes de abrir o WhatsApp.';
+    else if(pay==='Débito'||pay==='Crédito') instruction=delivery?'Pagamento na entrega: o motoboy levará a máquina de cartão.':'Pagamento com cartão no balcão, no momento da retirada.';
+    else instruction=delivery?'Pagamento em dinheiro na entrega. Informe abaixo se precisa de troco.':'Pagamento em dinheiro no balcão, na retirada. Informe abaixo se precisa de troco.';
+    $('pixInfo').textContent=instruction;
+    $('send').disabled=!window.STORE.acceptingOrders||!window.count();
+  };
+  window.buildMessage=function(){
+    const delivery=document.querySelector('input[name=mode]:checked')?.value==='Entrega';
+    const pay=document.querySelector('input[name=payment]:checked')?.value||'Pix';
+    const lines=['*NOVO PEDIDO — ADEGA SANTA INÊS*','','*DADOS DO CLIENTE*','Nome: '+$('customer').value.trim(),'Modalidade: '+(delivery?'Entrega':'Retirada')];
+    if(delivery) lines.push('Endereço: '+$('street').value.trim()+', '+$('number').value.trim(),'Bairro: '+$('district').value.trim(),'Cidade/UF: '+$('city').value.trim(),'CEP: '+($('cep').value.trim()||'Não informado'),'Complemento: '+($('extra').value.trim()||'Não informado'));
+    lines.push('','*PRODUTOS*');
+    for(const [p,q] of window.entries()){
+      const details=[p.variant,p.detail||p.category,p.opt].filter(Boolean).join(' — ');
+      lines.push('• '+q+'x '+p.name+(details?' ('+details+')':'')+' — '+money(p.price*q));
+    }
+    const deliveryFee=deliveryAmount(), serviceFee=serviceAmount(), subtotal=window.total();
+    lines.push('','*RESUMO*','Subtotal dos produtos: '+money(subtotal),'Taxa de entrega: '+money(deliveryFee),'Taxa de serviço: '+money(serviceFee),'*TOTAL: '+money(subtotal+deliveryFee+serviceFee)+'*','','*PAGAMENTO*');
+    if(pay==='Pix') lines.push('Forma: Pix antecipado','Aguardando pagamento e envio do comprovante nesta conversa.');
+    else if(pay==='Débito') lines.push('Forma: Cartão de débito',delivery?'Pagamento na entrega; o motoboy levará a máquina.':'Pagamento no balcão, na retirada.');
+    else if(pay==='Crédito') lines.push('Forma: Cartão de crédito',delivery?'Pagamento na entrega; o motoboy levará a máquina.':'Pagamento no balcão, na retirada.');
+    else {
+      lines.push('Forma: Dinheiro',delivery?'Pagamento em dinheiro na entrega.':'Pagamento em dinheiro no balcão, na retirada.');
+      const change=$('changeFor').value.trim();
+      lines.push(change?'Troco para: R$ '+change:'Troco: não informado / não necessário');
+    }
+    if($('notes').value.trim()) lines.push('','Observações: '+$('notes').value.trim());
+    if(window.entries().some(([p])=>p.variantPricePending)) lines.push('','Atenção: sabores e preços sujeitos à confirmação pela adega.');
+    if(window.entries().some(([p])=>p.review)) lines.push('','Atenção: confirmar composição dos combos / quantidade dos fardos com a adega.');
+    if(hasAlcohol()) lines.push('','Cliente confirma ter 18 anos ou mais.');
+    lines.push('','Por favor, confirme a disponibilidade dos itens e o prazo. Obrigado!');
+    return lines.join('\\n');
+  };
+  window.renderQr=function(code){
+    const box=$('pixQr'); box.innerHTML='';
+    try{
+      if(typeof window.LocalQRCode!=='function') throw new Error('Biblioteca de QR Code não carregada');
+      const qr=new window.LocalQRCode(-1,window.LocalQRError.M);
+      qr.addData(code); qr.make();
+      const n=qr.getModuleCount(); let path='';
+      for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(qr.isDark(y,x)) path+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';
+      box.innerHTML='<svg viewBox="0 '+0+' '+(n+8)+' '+(n+8)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code Pix" style="display:block;width:min(260px,75vw);height:auto;background:#fff"><rect width="100%" height="100%" fill="#fff"/><path d="'+path+'" fill="#000"/></svg>';
+      const hint=document.createElement('p'); hint.textContent='Escaneie o QR Code ou copie o código Pix abaixo.'; box.appendChild(hint);
+    }catch(err){
+      box.textContent='Não foi possível desenhar o QR Code neste aparelho. Use o código Pix Copia e Cola abaixo ou solicite a chave pelo WhatsApp.';
+      $('pixCode').hidden=false;
+    }
+  };
+  document.addEventListener('change',e=>{
+    if(e.target.matches('input[name=mode],input[name=payment]')) window.updateCheckout();
+  });
+  window.addEventListener('DOMContentLoaded',window.updateCheckout);
+  window.updateCheckout();
+})();
+</script>\`;
+        html=html.replace('</body>',checkoutPatch+'</body>');
 
         const headers=new Headers(network.headers);
         headers.delete('content-length');
