@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-31';
+const CACHE='adega-santa-ines-v3-32';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
