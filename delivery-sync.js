@@ -143,11 +143,19 @@
     const merged = remote.map((product) => {
       const sku = String(product.sku || product.id);
       const local = localBySku.get(sku) || {};
+      const cocaImages = {
+        'COCA-2L': './assets/coca-cola-2l.webp',
+        'COCA-ZERO-2L': './assets/coca-cola-zero-2l.webp',
+        'COCA-ZERO-LATA': './assets/coca-cola-zero-lata-350ml.webp',
+        'p049': './assets/p049-coca-cola-c3b958f1f7ed.webp',
+      };
       const mergedProduct = {
         ...local,
         ...product,
         id: sku,
-        image: local.image || product.image_url || '',
+        // Fotos oficiais locais têm prioridade para os quatro SKUs Coca-Cola.
+        // Nos demais produtos, preserva a URL do catálogo e a imagem local como fallback.
+        image: cocaImages[sku] || product.image_url || product.image || local.image || '',
         fallbackImage: local.fallbackImage || '',
       };
       // Corrige a descrição divergente deste produto no catálogo público.
