@@ -284,3 +284,11 @@ form input:not([type=radio],[type=checkbox]),form textarea,dialog textarea{backg
 @media(max-width:380px){
   #products .product-photo,.product .product-photo {height:144px!important;max-height:144px!important}
 }
+
+.asi-heineken-deal{margin:18px 0 28px;padding:16px;border:1px solid #d4e4d8;border-radius:18px;background:linear-gradient(125deg,#f0f7f1,#fff)}
+.asi-heineken-deal .section-head{margin-bottom:12px}.asi-heineken-deal .eyebrow{color:#137143}.asi-heineken-deal .muted{margin:6px 0 0}
+.asi-heineken-deal .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.asi-heineken-deal .feature{min-height:132px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:15px;border:1px solid #cfe0d3;border-radius:15px;background:linear-gradient(135deg,#075b36,#103f2b);color:#fff;text-align:left}
+.asi-heineken-deal .feature:after{content:none}.asi-heineken-deal .deal-tag{padding:5px 8px;border-radius:7px;background:#f5d34c;color:#2b2815;font-size:10px;font-weight:900;letter-spacing:.8px}
+.asi-heineken-deal .deal-copy{display:flex;flex-direction:column;gap:5px;align-items:flex-start}.asi-heineken-deal .deal-copy strong{font-size:16px;color:#fff}.asi-heineken-deal .deal-copy b{font-size:25px;color:#ffe16a}.asi-heineken-deal .deal-copy small{font-size:11px;color:#e2f1e7}
+@media(max-width:600px){.asi-heineken-deal{padding:13px;margin:15px 0 22px}.asi-heineken-deal .feature-grid{grid-template-columns:1fr}.asi-heineken-deal .feature{min-height:104px}.asi-heineken-deal .deal-copy strong{font-size:15px}}
