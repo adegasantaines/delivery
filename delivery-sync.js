@@ -435,8 +435,62 @@
     }
     const target=document.getElementById('products');
     if(target)new MutationObserver(renderSuggestions).observe(target,{childList:true,subtree:true});
+
     renderSuggestions();
     setTimeout(renderSuggestions,900);
+
+    // Vitrines horizontais no topo do feed: itens reais do catálogo, com preço e seleção originais.
+    const moneyLabel=value=>Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    const makeRail=(id,title,subtitle,items)=>{
+      let section=document.getElementById(id);
+      if(!items.length){section?.remove();return}
+      if(!section){section=document.createElement('section');section.id=id;section.className='asi-feature-rail';}
+      section.replaceChildren();
+      const header=document.createElement('div');header.className='asi-feature-head';
+      const copy=document.createElement('div');const h=document.createElement('h2');h.textContent=title;
+      const p=document.createElement('p');p.textContent=subtitle;copy.append(h,p);
+      const controls=document.createElement('div');controls.className='asi-rail-controls';
+      const prev=document.createElement('button');prev.type='button';prev.setAttribute('aria-label','Rolar para a esquerda');prev.textContent='‹';
+      const next=document.createElement('button');next.type='button';next.setAttribute('aria-label','Rolar para a direita');next.textContent='›';
+      controls.append(prev,next);header.append(copy,controls);section.append(header);
+      const rail=document.createElement('div');rail.className='asi-feature-track';rail.id=id+'-track';
+      items.forEach(product=>{
+        const card=document.createElement('button');card.type='button';card.className='asi-feature-card';
+        const photo=document.createElement('span');photo.className='asi-feature-photo';
+        const url=product.image||product.image_url||product.fallbackImage||product.referenceImage||'';
+        if(url){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt=product.name||'';img.src=url;photo.append(img)}
+        else {const symbol=document.createElement('span');symbol.textContent=id==='asi-vodka-feature'?'🍸':'🍺';photo.append(symbol)}
+        const name=document.createElement('strong');name.textContent=product.name||'Produto';
+        const price=document.createElement('b');price.textContent=moneyLabel(product.price);
+        const tag=document.createElement('small');tag.textContent=id==='asi-vodka-feature'?'Destaque premium':'Preço especial';
+        card.append(photo,name,price,tag);card.addEventListener('click',()=>openProduct(product));rail.append(card);
+      });
+      section.append(rail);
+      prev.addEventListener('click',()=>rail.scrollBy({left:-Math.max(220,rail.clientWidth*.75),behavior:'smooth'}));
+      next.addEventListener('click',()=>rail.scrollBy({left:Math.max(220,rail.clientWidth*.75),behavior:'smooth'}));
+      const catalogRoot=document.getElementById('catalog');
+      const productGrid=document.getElementById('products');
+      if(catalogRoot&&productGrid&&section.parentElement!==catalogRoot)catalogRoot.insertBefore(section,productGrid);
+      else if(catalogRoot&&productGrid&&section.nextElementSibling!==productGrid)catalogRoot.insertBefore(section,productGrid);
+    };
+    const renderFeatureRails=()=>{
+      const items=catalog().filter(p=>p.active!==false&&p.delivery_enabled!==false&&Number(p.price)>0);
+      const vodkaCombos=items.filter(p=>String(p.category||'').toLocaleLowerCase('pt-BR').includes('combo')&&String(p.category||'').toLocaleLowerCase('pt-BR').includes('vodka'));
+      const premiumBottles=items.filter(p=>['whiskies','gins','licores e aperitivos'].includes(String(p.category||'').toLocaleLowerCase('pt-BR'))&&Number(p.price)>=75);
+      const vodkaPicks=[...vodkaCombos.sort((a,b)=>Number(b.price)-Number(a.price)),...premiumBottles.sort((a,b)=>Number(b.price)-Number(a.price))].slice(0,12);
+      const beerCases=items.filter(p=>{
+        const category=String(p.category||'').toLocaleLowerCase('pt-BR');
+        const name=String(p.name||'').toLocaleLowerCase('pt-BR');
+        return category==='fardos'||(category==='cervejas'&&/(caixa|fardo|pack|combo)/i.test(name));
+      }).sort((a,b)=>Number(a.price)-Number(b.price)).slice(0,12);
+      makeRail('asi-vodka-feature','Combos de vodka & garrafas premium','Combos especiais e rótulos selecionados',vodkaPicks);
+      makeRail('asi-beer-feature','Combos & fardos de cerveja','Opções com ótimo custo-benefício',beerCases);
+    };
+    renderFeatureRails();
+    const featureObserver=new MutationObserver(renderFeatureRails);
+    if(target)featureObserver.observe(target,{childList:true,subtree:true});
+    setTimeout(renderFeatureRails,1200);
+
   },{once:true});
 
 
