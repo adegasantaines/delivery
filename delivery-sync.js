@@ -598,4 +598,11 @@
   } else {
     setTimeout(applyMobileLayout, 0);
   }
+
+  // Vitrines comerciais: campanhas de categoria e marcas presentes no catálogo ao vivo.
+  const homeMerchandising = document.createElement('script');
+  homeMerchandising.src = './home-merchandising.js?v=20261230';
+  homeMerchandising.async = false;
+  document.head.appendChild(homeMerchandising);
+
 })();
