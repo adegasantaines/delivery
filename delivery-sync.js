@@ -485,6 +485,8 @@
       }).sort((a,b)=>Number(a.price)-Number(b.price)).slice(0,12);
       makeRail('asi-vodka-feature','Combos de vodka & garrafas premium','Combos especiais e rótulos selecionados',vodkaPicks);
       makeRail('asi-beer-feature','Combos & fardos de cerveja','Opções com ótimo custo-benefício',beerCases);
+      const cocaProducts=items.filter(p=>String(p.category||'')==='Refrigerantes'&&/^Coca-Cola/i.test(String(p.name||''))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
+      makeRail('asi-coca-feature','Coca-Cola em destaque','Lata e garrafa de 2 litros · tradicional e zero',cocaProducts);
     };
     renderFeatureRails();
     const featureObserver=new MutationObserver(renderFeatureRails);
