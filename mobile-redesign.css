@@ -232,3 +232,8 @@ form input:not([type=radio],[type=checkbox]),form textarea,dialog textarea{backg
 .asi-feature-card b{color:#98680e;font-size:17px}
 .asi-feature-card small{color:#8a6b2c;font-size:10px;font-weight:750}
 @media(max-width:600px){.asi-feature-rail{margin:19px 0 24px;padding-top:15px}.asi-feature-head h2{font-size:19px}.asi-feature-card{flex-basis:154px}.asi-feature-photo{height:116px}.asi-rail-controls button{width:32px;height:32px}}
+
+#asi-coca-feature{padding:17px 14px 8px;border:1px solid #f0d6d4;border-radius:18px;background:linear-gradient(115deg,#fff7f6,#fff)}
+#asi-coca-feature .asi-feature-head h2{color:#b21f2d}
+#asi-coca-feature .asi-feature-card b{color:#b21f2d}
+#asi-coca-feature .asi-feature-card small{color:#a52b34}
