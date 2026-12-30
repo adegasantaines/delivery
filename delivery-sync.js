@@ -56,8 +56,8 @@
     .section-head h2{font-family:Manrope,Inter,sans-serif;font-size:25px;letter-spacing:-.7px;color:#252a2b}
     .search{background:#fff;border:1px solid #e1e5e1;color:#65706f;box-shadow:0 3px 12px #26332208}
     .search input{color:#252a2b;font-size:15px}
-    .chips{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px;padding:15px 0 19px;position:relative;top:auto;background:transparent;overflow:visible}
-    .chip{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:0;padding:0 0 9px;border:1px solid transparent;border-radius:15px;background:transparent;color:#4b5352;font-size:13px;font-weight:750;white-space:normal;line-height:1.25;text-align:center}
+    .chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:15px 0 19px;position:relative;top:auto;background:transparent;overflow:visible}
+    .chip{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:40px;padding:9px 16px;border:1px solid #e1e5e1;border-radius:999px;background:#fff;color:#4b5352;font-size:13px;font-weight:650;white-space:nowrap;line-height:1.2;text-align:center;cursor:pointer}
     .chip-visual{display:grid;place-items:center;width:100%;height:82px;overflow:hidden;border-radius:14px;background:linear-gradient(145deg,#f0f2ef,#e9ede8);font-size:32px}
     .chip-visual img{width:100%;height:100%;object-fit:contain;padding:7px}
     .chip-label{display:block;min-height:32px;padding:0 3px}
@@ -83,24 +83,17 @@
     .notice{background:#fff7e6;border-color:#eed9a8;color:#73530f}
     .secondary{border-color:#dfc58f;color:#815b13}footer{color:#727b7b}
     @media(max-width:900px){.chips{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:600px){main{padding-left:14px;padding-right:14px}.hero{min-height:245px;padding:23px 17px;border-radius:18px}.hero-text{max-width:245px}.hero h1{font-size:36px}.hero-logo{width:72%;right:-17%;opacity:.55}.chips{display:flex;overflow-x:auto;gap:10px;padding:13px 1px 17px;scroll-snap-type:x proximity}.chip{flex:0 0 92px;scroll-snap-align:start;font-size:11px}.chip-visual{height:70px;border-radius:12px}.chip-label{min-height:30px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-photo{height:142px}.product-body{padding:11px}.product h3{font-size:13px}.price{font-size:17px}.feature{min-height:135px}.section-head h2{font-size:22px}}
+    @media(max-width:600px){main{padding-left:14px;padding-right:14px}.hero{min-height:245px;padding:23px 17px;border-radius:18px}.hero-text{max-width:245px}.hero h1{font-size:36px}.hero-logo{width:72%;right:-17%;opacity:.55}.chips{display:flex;flex-wrap:wrap;overflow:visible;gap:7px;padding:13px 1px 17px;scroll-snap-type:none}.chip{flex:0 0 auto;scroll-snap-align:none;font-size:12px;min-height:38px;padding:8px 12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-photo{height:142px}.product-body{padding:11px}.product h3{font-size:13px}.price{font-size:17px}.feature{min-height:135px}.section-head h2{font-size:22px}}
   `;
   document.head.appendChild(redesign);
+  // Categorias em botões de texto, sem miniaturas ou imagens decorativas.
   function decorateCategoryTiles(){
     const nav=document.getElementById('chips');
     if(!nav)return;
-    const catalog=window.__LIVE_CATALOG||window.CATALOG||[];
-    const icons={'Todos':'✦','Cervejas':'🍺','Fardos':'📦','Combos de whisky':'🥃','Combos de gin':'🍸','Whiskies':'🥃','Gins':'🍸','Licores e aperitivos':'🍹','Refrigerantes':'🥤','Energéticos':'⚡','Ice e chopp de vinho':'🍷','Cigarros':'🚬','Tabacaria':'🪵','Salgadinhos':'🍿','Vinhos':'🍷','Cachaças':'🍶','Carvão e acessórios':'🔥'};
     nav.querySelectorAll('.chip').forEach(button=>{
-      if(button.dataset.visualReady==='1')return;
-      const name=button.textContent.trim();
-      const product=catalog.find(item=>item.category===name&&(item.image||item.fallbackImage||item.referenceImage));
-      const visual=document.createElement('span');visual.className='chip-visual';
-      const url=product&&(product.image||product.fallbackImage||product.referenceImage);
-      if(url){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=url;visual.append(img)}
-      else visual.textContent=icons[name]||'✦';
-      const label=document.createElement('span');label.className='chip-label';label.textContent=name;
-      button.replaceChildren(visual,label);button.dataset.visualReady='1';
+      const label=button.querySelector('.chip-label');
+      if(label)button.textContent=label.textContent.trim();
+      button.removeAttribute('data-visual-ready');
     });
   }
   document.addEventListener('DOMContentLoaded',()=>{
