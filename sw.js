@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-27';
+const CACHE='adega-santa-ines-v3-28';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -105,6 +105,20 @@ self.addEventListener('fetch',e=>{
     lines.push('','Por favor, confirme a disponibilidade dos itens e o prazo. Obrigado!');
     return lines.join('\n');
   };
+  // Pós-venda: confirmação exibida quando o cliente retorna do WhatsApp.
+  function showThankYou(){
+    let panel=document.getElementById('asi-thank-you');
+    if(!panel){
+      panel=document.createElement('section');panel.id='asi-thank-you';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','asi-thank-title');
+      panel.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:rgba(20,27,23,.72);backdrop-filter:blur(8px)';
+      panel.innerHTML='<div style="width:min(100%,440px);box-sizing:border-box;padding:30px 24px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 18px 60px #0004"><div aria-hidden="true" style="font-size:48px;line-height:1.2">✓</div><h2 id="asi-thank-title" style="margin:12px 0 8px;color:#202725;font-size:25px">Obrigado pelo pedido!</h2><p style="margin:0 0 22px;color:#59645d;line-height:1.55">Seu pedido foi encaminhado ao WhatsApp. A Adega Santa Inês confirmará a disponibilidade e o prazo por lá.</p><button type="button" id="asi-thank-home" class="gold wide" style="width:100%;min-height:48px">Voltar ao início</button></div>';
+      document.body.append(panel);panel.querySelector('#asi-thank-home').addEventListener('click',()=>{panel.remove();window.scrollTo({top:0,behavior:'smooth'});});
+    }
+  }
+  function checkThankYouReturn(){try{if(sessionStorage.getItem('asi_waiting_whatsapp_return')==='1'){sessionStorage.removeItem('asi_waiting_whatsapp_return');showThankYou();}}catch(_){}}
+  window.addEventListener('pageshow',checkThankYouReturn);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkThankYouReturn();});
+
   window.renderQr=function(code){
     const box=$('pixQr'); box.innerHTML='';
     try{
@@ -132,6 +146,7 @@ self.addEventListener('fetch',e=>{
     window.enviarPDV();
     const url='https://wa.me/'+window.STORE.whatsapp+'?text='+encodeURIComponent(window.buildMessage());
     this.href=url;
+    try{sessionStorage.setItem('asi_waiting_whatsapp_return','1');}catch(_){}
     if(document.querySelector('input[name=payment]:checked')?.value==='Pix'&&window.pixReady()){
       e.preventDefault();
       try{
@@ -149,6 +164,7 @@ self.addEventListener('fetch',e=>{
   });
   $('pixContinue').addEventListener('click',function(){
     this.href=window.pendingUrl||'https://wa.me/'+window.STORE.whatsapp;
+    try{sessionStorage.setItem('asi_waiting_whatsapp_return','1');}catch(_){}
   });
   window.addEventListener('DOMContentLoaded',window.updateCheckout);
   window.updateCheckout();
