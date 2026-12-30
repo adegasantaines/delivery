@@ -49,7 +49,7 @@ self.addEventListener('fetch',e=>{
           '<div id="pixInfo" class="notice"></div>',
           '<div id="pixInfo" class="notice"></div><label id="changeField" hidden>Troco para quanto? (opcional)<input id="changeFor" inputmode="decimal" placeholder="Ex.: 200,00" maxlength="12"></label>'
         );
-        const checkoutPatch = String.raw\`<script>
+        const checkoutPatch = String.raw`<script>
 (function(){
   const $=id=>document.getElementById(id);
   const money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -126,7 +126,7 @@ self.addEventListener('fetch',e=>{
   window.addEventListener('DOMContentLoaded',window.updateCheckout);
   window.updateCheckout();
 })();
-</script>\`;
+</script>`;
         html=html.replace('</body>',checkoutPatch+'</body>');
 
         const headers=new Headers(network.headers);
