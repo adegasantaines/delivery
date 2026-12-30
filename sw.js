@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-40';
+const CACHE='adega-santa-ines-v3-41';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -157,35 +157,49 @@ self.addEventListener('fetch',e=>{
   document.addEventListener('change',e=>{
     if(e.target.matches('input[name=mode],input[name=payment]')) window.updateCheckout();
   });
-  // No iPhone, processa o toque diretamente no botão em vez de depender do submit do formulário.
-  $('send').addEventListener('click',function(e){
+  // Registra primeiro no Supabase; somente depois encaminha ao WhatsApp.
+  let submitting=false;
+  async function registerOrder(){
+    if(submitting)return;
     const form=$('checkout');
-    if(!form.reportValidity()){e.preventDefault();return;}
-    if(!window.count()||!window.STORE.acceptingOrders){e.preventDefault();return;}
-    if(window.total()<Number(window.STORE.minOrder||0)){e.preventDefault();window.toast('Pedido mínimo: '+money(window.STORE.minOrder));return;}
-    window.enviarPDV();
-    const url='https://wa.me/'+window.STORE.whatsapp+'?text='+encodeURIComponent(window.buildMessage());
-    this.href=url;
-    try{sessionStorage.setItem('asi_waiting_whatsapp_return','1');}catch(_){}
-    if(document.querySelector('input[name=payment]:checked')?.value==='Pix'&&window.pixReady()){
-      e.preventDefault();
-      try{
-        const code=window.pixPayload(window.total()+window.fee());
-        $('pixCode').value=code;
-        window.renderQr(code);
-        window.pendingUrl=url;
-        window.show('pixDialog');
-        return;
-      }catch(err){
-        window.toast('Não foi possível montar o QR Code. O pedido será aberto no WhatsApp para combinar o Pix.');
-        // O href já contém o pedido completo; deixa o navegador seguir o link.
-      }
+    if(!form.reportValidity())return;
+    if(!window.count()||!window.STORE.acceptingOrders)return;
+    if(window.total()<Number(window.STORE.minOrder||0)){window.toast('Pedido mínimo: '+money(window.STORE.minOrder));return;}
+    const customer=$('customer').value.trim();
+    const phone=String($('phone')?.value||'').replace(/\\D/g,'');
+    const delivery=document.querySelector('input[name=mode]:checked')?.value==='Entrega';
+    const payment=document.querySelector('input[name=payment]:checked')?.value||'Pix';
+    const items=window.entries().map(([p,q])=>({sku:String(p.sku||p.id||''),variant:String(p.variant||p.detail||''),quantity:Number(q)}));
+    if(!customer||phone.length<10||!items.length){window.toast('Confira nome, telefone e itens do pedido.');return;}
+    const orderId=(crypto.randomUUID?crypto.randomUUID():('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})));
+    const payload={
+      external_order_id:orderId, customer_name:customer, customer_phone:phone,
+      fulfillment_type:delivery?'entrega':'retirada',
+      payment_method:payment, notes:$('notes').value.trim(),
+      address:delivery?{street:$('street').value.trim(),number:$('number').value.trim(),district:$('district').value.trim(),city:$('city').value.trim(),cep:$('cep').value.trim(),extra:$('extra').value.trim()}:null,
+      items
+    };
+    submitting=true;
+    const button=$('send');button.disabled=true;
+    try{
+      const response=await fetch(window.DELIVERY_ORDERS_ENDPOINT,{
+        method:'POST',mode:'cors',headers:{'Content-Type':'application/json','apikey':window.DELIVERY_PUBLIC_KEY},
+        body:JSON.stringify(payload)
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.ok)throw new Error(result.error||'Não foi possível registrar o pedido no sistema.');
+      const url='https://wa.me/'+window.STORE.whatsapp+'?text='+encodeURIComponent(window.buildMessage());
+      try{sessionStorage.setItem('asi_waiting_whatsapp_return','1')}catch(_){}
+      window.location.href=url;
+    }catch(error){
+      console.error('[Delivery] falha ao registrar pedido:',error);
+      window.toast(error.message||'Falha ao registrar pedido. Tente novamente.');
+      submitting=false;button.disabled=false;
     }
-  });
-  $('pixContinue').addEventListener('click',function(){
-    this.href=window.pendingUrl||'https://wa.me/'+window.STORE.whatsapp;
-    try{sessionStorage.setItem('asi_waiting_whatsapp_return','1');}catch(_){}
-  });
+  }
+  $('send').addEventListener('click',function(e){e.preventDefault();void registerOrder()});
+  $('checkout').addEventListener('submit',function(e){e.preventDefault();void registerOrder()});
+  $('pixContinue').addEventListener('click',function(e){e.preventDefault();window.toast('O pedido será encaminhado após o registro no sistema.')});
   window.addEventListener('DOMContentLoaded',window.updateCheckout);
   window.updateCheckout();
 })();
