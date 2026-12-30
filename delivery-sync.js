@@ -503,7 +503,7 @@
   // Folha final do redesign mobile: carregada depois dos estilos legados.
   const mobileTheme = document.createElement('link');
   mobileTheme.rel = 'stylesheet';
-  mobileTheme.href = './mobile-redesign.css?v=20261229';
+  mobileTheme.href = './mobile-redesign.css?v=20261230';
   document.head.appendChild(mobileTheme);
 
   // Aplica o layout depois que o catálogo e os componentes legados terminarem de montar.
