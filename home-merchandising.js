@@ -47,7 +47,7 @@
     const hero = document.querySelector('main .hero');
     if (!hero) return;
     let section = document.getElementById('asi-home-campaigns');
-    if (!section) { section=make('section','asi-home-campaigns'); section.id='asi-home-campaigns'; section.setAttribute('aria-label','Vitrines de categorias'); hero.insertAdjacentElement('afterend',section); }
+    if (!section) { section=make('section','asi-home-campaigns'); section.id='asi-home-campaigns'; section.setAttribute('aria-label','Vitrines de categorias'); (document.querySelector('main .info-strip')||hero).insertAdjacentElement('afterend',section); }
     const items = available();
     section.replaceChildren();
     const heading=make('div','asi-home-section-head');

@@ -485,8 +485,7 @@
       next.addEventListener('click',()=>rail.scrollBy({left:Math.max(220,rail.clientWidth*.75),behavior:'smooth'}));
       const catalogRoot=document.getElementById('catalog');
       const productGrid=document.getElementById('products');
-      if(catalogRoot&&productGrid&&section.parentElement!==catalogRoot)catalogRoot.insertBefore(section,productGrid);
-      else if(catalogRoot&&productGrid&&section.nextElementSibling!==productGrid)catalogRoot.insertBefore(section,productGrid);
+      if(catalogRoot&&productGrid&&section.nextElementSibling!==catalogRoot)catalogRoot.before(section);
     };
     const renderFeatureRails=()=>{
       const items=catalog().filter(p=>p.active!==false&&p.delivery_enabled!==false&&Number(p.price)>0);
