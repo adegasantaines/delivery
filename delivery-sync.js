@@ -143,12 +143,22 @@
     const merged = remote.map((product) => {
       const sku = String(product.sku || product.id);
       const local = localBySku.get(sku) || {};
+      const rawPrice = product.price ?? product.sale_price ?? local.price ?? null;
+      const parsedPrice = rawPrice === null || rawPrice === '' ? null : Number(rawPrice);
+      const remoteActive = product.active;
+      const normalizedActive = remoteActive === undefined
+        ? local.active !== false
+        : (remoteActive === true || remoteActive === 1 || String(remoteActive).toLowerCase() === 'true');
       const mergedProduct = {
         ...local,
         ...product,
         id: sku,
-        image: product.image_url || local.image || '',
-        fallbackImage: local.fallbackImage || '',
+        category: product.category || product.category_name || local.category || '',
+        name: String(product.name || local.name || 'Produto'),
+        price: Number.isFinite(parsedPrice) ? parsedPrice : null,
+        active: normalizedActive,
+        image: product.image_url || product.image || local.image || '',
+        fallbackImage: local.fallbackImage || product.fallback_image || '',
       };
       // Corrige a descrição divergente deste produto no catálogo público.
       if (/^Heineken Long Neck/i.test(String(mergedProduct.name || ''))) {
