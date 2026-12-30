@@ -103,7 +103,7 @@ self.addEventListener('fetch',e=>{
     if(window.entries().some(([p])=>p.review)) lines.push('','Atenção: confirmar composição dos combos / quantidade dos fardos com a adega.');
     if(hasAlcohol()) lines.push('','Cliente confirma ter 18 anos ou mais.');
     lines.push('','Por favor, confirme a disponibilidade dos itens e o prazo. Obrigado!');
-    return lines.join('\\n');
+    return lines.join('\n');
   };
   window.renderQr=function(code){
     const box=$('pixQr'); box.innerHTML='';
