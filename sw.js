@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-41';
+const CACHE='adega-santa-ines-v3-42';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -189,8 +189,18 @@ self.addEventListener('fetch',e=>{
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.ok)throw new Error(result.error||'Não foi possível registrar o pedido no sistema.');
       const url='https://wa.me/'+window.STORE.whatsapp+'?text='+encodeURIComponent(window.buildMessage());
+      window.asiPendingWhatsAppUrl=url;
       try{sessionStorage.setItem('asi_waiting_whatsapp_return','1')}catch(_){}
-      window.location.href=url;
+      if(payment==='Pix'&&typeof window.pixReady==='function'&&window.pixReady()){
+        const amount=window.total()+deliveryAmount()+serviceAmount();
+        const code=window.pixPayload(amount);
+        $('pixCode').value=code;
+        window.renderQr(code);
+        if(typeof window.show==='function')window.show('pixDialog');
+        else $('pixDialog').showModal();
+      }else{
+        window.location.href=url;
+      }
     }catch(error){
       console.error('[Delivery] falha ao registrar pedido:',error);
       window.toast(error.message||'Falha ao registrar pedido. Tente novamente.');
@@ -198,8 +208,8 @@ self.addEventListener('fetch',e=>{
     }
   }
   $('send').addEventListener('click',function(e){e.preventDefault();void registerOrder()});
-  $('checkout').addEventListener('submit',function(e){e.preventDefault();void registerOrder()});
-  $('pixContinue').addEventListener('click',function(e){e.preventDefault();window.toast('O pedido será encaminhado após o registro no sistema.')});
+  $('checkout').addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();void registerOrder()},{capture:true});
+  $('pixContinue').onclick=function(e){e.preventDefault();if(window.asiPendingWhatsAppUrl){try{sessionStorage.setItem('asi_waiting_whatsapp_return','1')}catch(_){}window.location.href=window.asiPendingWhatsAppUrl}else{window.toast('Finalize o registro do pedido antes de abrir o WhatsApp.')}};
   window.addEventListener('DOMContentLoaded',window.updateCheckout);
   window.updateCheckout();
 })();
