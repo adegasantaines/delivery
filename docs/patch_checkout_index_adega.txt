@@ -1,0 +1,51 @@
+ATUALIZAÇÃO DO CHECKOUT — ADEGA SANTA INÊS
+Arquivo de origem: index.html
+Repositório: adegasantaines/delivey
+
+IMPORTANTE
+Este é um patch de substituição pontual para o index.html atual. O arquivo original tem cerca de 12 MB; a atualização integral não pôde ser transferida com segurança pelo conector do GitHub. Faça uma cópia de segurança antes de editar.
+
+1) Localize exatamente:
+function mode(){return document.querySelector('input[name=mode]:checked').value}function payment(){return document.querySelector('input[name=payment]:checked').value}function fee(){return mode()==='Entrega'?Number(S.deliveryFee):0}
+
+Substitua por:
+function mode(){return document.querySelector('input[name=mode]:checked').value}function payment(){return document.querySelector('input[name=payment]:checked').value}function fee(){return mode()==='Entrega'?Number(S.deliveryFee):0}function serviceFee(){return 0.99}function orderTotal(){return total()+fee()+serviceFee()}
+
+2) Dentro de function updateCheckout(), localize:
+$('fee').textContent=money(fee());$('finalTotal').textContent=money(total()+fee());
+
+Substitua por:
+$('fee').textContent=money(fee());$('serviceFee').textContent=money(serviceFee());$('finalTotal').textContent=money(orderTotal());
+
+3) No HTML do resumo do checkout, localize:
+<div class="total-line"><span>Entrega</span><b id="fee"></b></div>
+
+Substitua por:
+<div class="total-line"><span>Entrega</span><b id="fee"></b></div><div class="total-line"><span>Taxa de serviço</span><b id="serviceFee"></b></div>
+
+4) Dentro de function buildMessage(), localize:
+'Entrega: '+money(fee()),'*Total: '+money(total()+fee())+'*'
+
+Substitua por:
+'Entrega: '+money(fee()),'Taxa de serviço: '+money(serviceFee()),'*Total: '+money(orderTotal())+'*'
+
+5) No envio Pix, localize:
+pixPayload(total()+fee())
+
+Substitua por:
+pixPayload(orderTotal())
+
+6) Atualize a versão do cache do Service Worker:
+adega-santa-ines-v3-29
+para:
+adega-santa-ines-v3-30
+
+VALIDAÇÃO OBRIGATÓRIA
+- Confirme que o checkout exibe a linha “Taxa de serviço” de R$ 0,99.
+- Confirme que o Total é Produtos + Entrega (se houver) + Taxa de serviço.
+- Confirme que a mensagem enviada ao WhatsApp discrimina a taxa e o total.
+- Confirme que o Pix usa exatamente o mesmo total.
+- Teste retirada e entrega, cada uma com Pix e dinheiro.
+- Só publique depois de validar esses cenários.
+
+O backend já está preparado para receber a taxa de serviço de R$ 0,99. Este patch corrige a apresentação e o cálculo no checkout público para que WhatsApp e Pix coincidam com o pedido registrado.
