@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-28';
+const CACHE='adega-santa-ines-v3-29';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -14,6 +14,10 @@ self.addEventListener('fetch',e=>{
         const network=await fetch(req);
         if(!network.ok)return network;
         let html=await network.text();
+
+        // Destaque de entrega rápida e bebidas geladas na página inicial.
+        const deliveryHighlight = '<style id="asi-delivery-highlight-style">.asi-delivery-highlight{display:flex;align-items:center;gap:13px;box-sizing:border-box;width:100%;margin:14px auto 18px;padding:15px 17px;border:1px solid #ead6a9;border-radius:17px;background:linear-gradient(110deg,#fff8e8,#fff);box-shadow:0 5px 18px #17221a0a;color:#28312b}.asi-delivery-highlight .asi-delivery-icon{flex:0 0 auto;font-size:29px}.asi-delivery-highlight strong{display:block;margin-bottom:3px;font-size:16px;line-height:1.25;color:#81590e}.asi-delivery-highlight span{display:block;font-size:13px;line-height:1.4;color:#59645d}@media(min-width:700px){.asi-delivery-highlight{max-width:1120px;padding:17px 20px}.asi-delivery-highlight strong{font-size:18px}}</style><section class="asi-delivery-highlight" aria-label="Prazo e qualidade da entrega"><div class="asi-delivery-icon" aria-hidden="true">🛵</div><div><strong>Entrega em 30 a 45 minutos!</strong><span>🧊 Sua bebida chega gelada, pronta para aproveitar!</span></div></section>';
+        if (!html.includes('asi-delivery-highlight')) html=html.replace(/<main\\b[^>]*>/i, match=>match+deliveryHighlight);
 
         // Botão simples: a navegação para o WhatsApp acontece no próprio toque,
         // sem temporizador, animação ou requestAnimationFrame.
