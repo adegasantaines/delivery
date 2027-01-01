@@ -292,3 +292,25 @@ form input:not([type=radio],[type=checkbox]),form textarea,dialog textarea{backg
 .asi-heineken-deal .feature:after{content:none}.asi-heineken-deal .deal-tag{padding:5px 8px;border-radius:7px;background:#f5d34c;color:#2b2815;font-size:10px;font-weight:900;letter-spacing:.8px}
 .asi-heineken-deal .deal-copy{display:flex;flex-direction:column;gap:5px;align-items:flex-start}.asi-heineken-deal .deal-copy strong{font-size:16px;color:#fff}.asi-heineken-deal .deal-copy b{font-size:25px;color:#ffe16a}.asi-heineken-deal .deal-copy small{font-size:11px;color:#e2f1e7}
 @media(max-width:600px){.asi-heineken-deal{padding:13px;margin:15px 0 22px}.asi-heineken-deal .feature-grid{grid-template-columns:1fr}.asi-heineken-deal .feature{min-height:104px}.asi-heineken-deal .deal-copy strong{font-size:15px}}
+
+
+/* Ajustes de legibilidade e conforto — revisão visual 2027-01 */
+@media(max-width:600px){
+  .brand small{font-size:10px!important;letter-spacing:1.7px!important}
+  .info-strip small{font-size:12px!important;line-height:1.4!important}
+  .chip{font-size:12px!important;line-height:1.25!important}
+  .chip-label{min-height:30px!important;max-height:30px!important}
+  .product h3{font-size:13px!important;line-height:1.4!important}
+  .product .detail{font-size:12px!important;line-height:1.45!important;min-height:35px!important;max-height:36px!important}
+  .stock-confirmation{font-size:11px!important;line-height:1.4!important}
+  .product .qty-inline{font-size:11px!important}
+  .asi-feature-card strong{font-size:13px!important;line-height:1.4!important}
+  .asi-feature-card small{font-size:11px!important}
+  .bottom button{font-size:12px!important}
+}
+@media(max-width:380px){
+  .product h3{font-size:12px!important}
+  .product .detail{font-size:11px!important}
+  .chip{font-size:11px!important}
+}
+html,body{max-width:100%;overflow-x:clip}
