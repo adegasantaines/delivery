@@ -639,3 +639,18 @@
   const keepLast = () => { if (document.head.lastElementChild !== style) document.head.append(style); };
   new MutationObserver(keepLast).observe(document.head, { childList: true });
 })();
+
+
+/* Visual refresh: carrega a camada de acabamento sem alterar fluxos ou dados. */
+(function(){
+  function applyAdegaVisualRefresh(){
+    if(document.querySelector('link[data-asi-visual-refresh]')) return;
+    var link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href='./mobile-redesign.css?v=20261231';
+    link.setAttribute('data-asi-visual-refresh','true');
+    document.head.appendChild(link);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyAdegaVisualRefresh,{once:true});
+  else applyAdegaVisualRefresh();
+})();
