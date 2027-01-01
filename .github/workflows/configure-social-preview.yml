@@ -34,6 +34,7 @@ jobs:
           <meta name="twitter:image" content="https://delivery.adegasantaines.com.br/assets/banners/banner-faca-seu-pedido.svg">'''
               s = s.replace('<title>Adega Santa Inês | Delivery</title>', meta + '\\n<title>Adega Santa Inês | Delivery</title>', 1)
               p.write_text(s, encoding="utf-8")
+          p.write_text(s, encoding="utf-8")
           PY
       - name: Commit metadata
         run: |
