@@ -18,7 +18,7 @@ jobs:
           from pathlib import Path
           p = Path("index.html")
           s = p.read_text(encoding="utf-8")
-          s = s.replace("\\\\n<title", "\\n<title")
+          s = s.replace(chr(92) + "n<title", chr(10) + "<title")
           if 'property="og:image"' not in s:
               meta = '''<meta property="og:type" content="website">
           <meta property="og:site_name" content="Adega Santa Inês | Delivery">
