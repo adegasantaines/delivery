@@ -654,35 +654,3 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyAdegaVisualRefresh,{once:true});
   else applyAdegaVisualRefresh();
 })();
-
-/* Banner de chamada para ação: logo original + acesso rápido ao catálogo. */
-(function(){
-  function addOrderBanner(){
-    if(document.getElementById('asi-order-banner')) return;
-    var header=document.querySelector('header.header');
-    var catalog=document.getElementById('catalog');
-    if(!header || !catalog) return;
-    var link=document.createElement('a');
-    link.id='asi-order-banner';
-    link.href='#catalog';
-    link.setAttribute('aria-label','Faça o seu pedido na Adega Santa Inês');
-    link.innerHTML='<img src="./assets/banners/banner-faca-seu-pedido.svg" alt="Adega Santa Inês — Faça o seu pedido. Peça pelo nosso delivery." loading="eager" decoding="async">';
-    link.addEventListener('click',function(e){
-      e.preventDefault();
-      catalog.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-    });
-    var style=document.createElement('style');
-    style.id='asi-order-banner-style';
-    style.textContent=`
-      #asi-order-banner{display:block;width:min(1240px,calc(100% - 44px));margin:18px auto 4px;border-radius:20px;overflow:hidden;line-height:0;box-shadow:0 10px 28px rgba(24,10,8,.14);border:1px solid rgba(201,157,67,.32);cursor:pointer}
-      #asi-order-banner img{display:block;width:100%;height:auto;aspect-ratio:2.5/1;object-fit:cover}
-      #asi-order-banner:focus-visible{outline:3px solid #e9b12b;outline-offset:4px}
-      @media(max-width:600px){#asi-order-banner{width:calc(100% - 28px);margin:12px auto 2px;border-radius:14px}#asi-order-banner img{aspect-ratio:2.1/1;object-position:center}}
-      @media(prefers-reduced-motion:no-preference){#asi-order-banner{transition:transform .18s ease,box-shadow .18s ease}#asi-order-banner:active{transform:scale(.99)}}
-    `;
-    document.head.appendChild(style);
-    header.insertAdjacentElement('afterend',link);
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addOrderBanner,{once:true});
-  else addOrderBanner();
-})();
