@@ -1,0 +1,44 @@
+name: Configure Delivery share preview
+on:
+  push:
+    paths:
+      - ".github/workflows/configure-social-preview.yml"
+permissions:
+  contents: write
+jobs:
+  update-index-meta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Add social sharing metadata
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          if 'property="og:image"' not in s:
+              meta = '''<meta property="og:type" content="website">
+          <meta property="og:site_name" content="Adega Santa Inês | Delivery">
+          <meta property="og:title" content="Adega Santa Inês — Faça o seu pedido">
+          <meta property="og:description" content="Confira bebidas, combos e promoções e faça seu pedido pelo Delivery da Adega Santa Inês.">
+          <meta property="og:url" content="https://delivery.adegasantaines.com.br/">
+          <meta property="og:image" content="https://delivery.adegasantaines.com.br/assets/banners/banner-faca-seu-pedido.svg">
+          <meta property="og:image:alt" content="Adega Santa Inês — Faça o seu pedido">
+          <meta name="twitter:card" content="summary_large_image">
+          <meta name="twitter:title" content="Adega Santa Inês — Faça o seu pedido">
+          <meta name="twitter:description" content="Confira bebidas, combos e promoções e faça seu pedido pelo Delivery.">
+          <meta name="twitter:image" content="https://delivery.adegasantaines.com.br/assets/banners/banner-faca-seu-pedido.svg">'''
+              s = s.replace('<title>Adega Santa Inês | Delivery</title>', meta + '\\n<title>Adega Santa Inês | Delivery</title>', 1)
+              p.write_text(s, encoding="utf-8")
+          PY
+      - name: Commit metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Configure Delivery social share preview"
+            git push
+          fi
