@@ -1,4 +1,4 @@
-const CACHE='adega-santa-ines-v3-43';
+const CACHE='adega-santa-ines-v3-44';
 
 // Instalação leve: não depende de baixar uma lista enorme de imagens para ativar.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
@@ -16,6 +16,13 @@ self.addEventListener('fetch',e=>{
         let html=await network.text();
 
 
+        // Exibe a fotografia REAL das embalagens ZGY enviada para o catálogo.
+        const zgyImageHtml = '<section class="asi-zgy-photo" id="asi-zgy-photo"><img src="./assets/zgy-produtos-reais.jpg" alt="Embalagens reais ZGY em vários sabores" loading="eager" decoding="async"><div class="asi-zgy-photo-copy"><strong>ZGY ESSÊNCIAS</strong><span>10 sabores para escolher · R$ 10,00 cada</span><button type="button" id="asi-zgy-photo-open">VER SABORES</button></div></section>';
+        const zgyImageCss = '<style id="asi-zgy-photo-style">.asi-zgy-photo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(180px,.75fr);align-items:center;gap:16px;box-sizing:border-box;margin:16px 0 20px;padding:12px;border:1px solid #e5d7b8;border-radius:17px;background:linear-gradient(120deg,#fff,#faf7ef);box-shadow:0 5px 18px #30230d0a;overflow:hidden}.asi-zgy-photo>img{display:block;width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:11px}.asi-zgy-photo-copy{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:8px}.asi-zgy-photo-copy strong{font-size:clamp(19px,3vw,27px);font-weight:900;letter-spacing:-.6px;color:#27241f}.asi-zgy-photo-copy span{font-size:13px;line-height:1.4;color:#74664d}.asi-zgy-photo-copy button{padding:11px 16px;border:0;border-radius:10px;background:#e9b52d;color:#281e0c;font-weight:850;font-size:12px}.chip-essencias{border-color:#d6a447!important;background:#fff2cc!important;color:#68430a!important;font-weight:900!important;box-shadow:0 0 0 1px #d5a54855,0 4px 14px #c28c2c22!important}@media(max-width:600px){.asi-zgy-photo{grid-template-columns:1fr;gap:7px;margin:12px 0 16px;padding:8px}.asi-zgy-photo>img{max-height:160px}.asi-zgy-photo-copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px;padding:4px}.asi-zgy-photo-copy strong{font-size:18px}.asi-zgy-photo-copy span{font-size:11px}.asi-zgy-photo-copy button{grid-column:2;grid-row:1/3;padding:10px 12px}}</style>';
+        if(!html.includes('id="asi-zgy-photo"')) {
+          html=html.replace('</head>',zgyImageCss+'</head>');
+          html=html.replace('</body>',zgyImageHtml+'<script>(function(){function bind(){var section=document.getElementById("asi-zgy-photo");var hero=document.querySelector("main .hero");var info=document.querySelector("main .info-strip");if(section&&hero&&section.parentNode!==hero.parentNode)hero.insertAdjacentElement("afterend",section);var btn=document.getElementById("asi-zgy-photo-open");if(btn&&!btn.dataset.bound){btn.dataset.bound="1";btn.addEventListener("click",function(){var chip=[...document.querySelectorAll("#chips .chip")].find(function(x){return x.textContent.trim()==="Essências"});if(chip)chip.click();else document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"});});}var old=document.getElementById("asi-zgy-showcase");if(old)old.remove();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();setTimeout(bind,700);})();</script></body>');
+        }
         // Destaque ZGY + categorias e ranking por vendas reais no catálogo.
         const featuredOld = "const featured=['p072','p067','p069','p075','p035','p036','p038','p001','p049','p056']";
         const featuredNew = "const featured=['COCA-2L','p134','pgc01','p072','p062','p073','p068','P049','p067','p009']";
