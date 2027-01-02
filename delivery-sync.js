@@ -645,6 +645,13 @@
 /* Corrige a categoria Essências no catálogo público, preservando os filtros existentes. */
 (function(){
   function ensureEssenciasChip(){
+    // Integra a categoria à lista original para que o filtro use o mesmo fluxo nativo.
+    try {
+      if(typeof categories!=='undefined' && Array.isArray(categories) && !categories.includes('Essências')) categories.push('Essências');
+      if(typeof renderChips==='function' && typeof all!=='undefined' && all.some(function(p){return p.category==='Essências' && visible(p);})) {
+        renderChips();
+      }
+    } catch(error) { console.warn('[Delivery] Não foi possível integrar Essências à lista nativa:',error); }
     var nav=document.getElementById('chips');
     if(!nav || nav.querySelector('[data-asi-category="essencias"]')) return;
     var button=document.createElement('button');
