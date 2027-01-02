@@ -641,6 +641,38 @@
 })();
 
 
+
+/* Corrige a categoria Essências no catálogo público, preservando os filtros existentes. */
+(function(){
+  function ensureEssenciasChip(){
+    var nav=document.getElementById('chips');
+    if(!nav || nav.querySelector('[data-asi-category="essencias"]')) return;
+    var button=document.createElement('button');
+    button.type='button';
+    button.className='chip';
+    button.dataset.asiCategory='essencias';
+    button.textContent='Essências';
+    button.setAttribute('aria-pressed','false');
+    button.addEventListener('click',function(){
+      if(typeof window.selectCat==='function'){
+        window.selectCat('Essências');
+        button.classList.add('active');
+        button.setAttribute('aria-pressed','true');
+      } else {
+        console.error('[Delivery] Filtro de categorias ainda não está disponível.');
+      }
+    });
+    nav.appendChild(button);
+  }
+  function init(){
+    ensureEssenciasChip();
+    var nav=document.getElementById('chips');
+    if(nav) new MutationObserver(ensureEssenciasChip).observe(nav,{childList:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+
 /* Visual refresh: carrega a camada de acabamento sem alterar fluxos ou dados. */
 (function(){
   function applyAdegaVisualRefresh(){
